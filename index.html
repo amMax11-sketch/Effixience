@@ -4222,6 +4222,62 @@ body.app-active .ambient-waves {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.onboarding-busy {
+  margin-right: 0;
+  margin-left: 0;
+  padding: 0;
+  border: 0;
+}
+
+.onboarding-busy legend {
+  padding: 0;
+}
+
+.busy-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.busy-options label {
+  position: relative;
+  cursor: pointer;
+}
+
+.onboarding-card .busy-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.busy-options span {
+  display: block;
+  padding: 12px 6px;
+  color: #dce7e4;
+  border: 1px solid rgba(174, 187, 184, 0.46);
+  border-radius: 10px;
+  background: rgba(9, 14, 14, 0.7);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.busy-options label:hover span {
+  border-color: rgba(190, 205, 201, 0.75);
+}
+
+.busy-options input:checked + span {
+  border-color: #43e2d0;
+  background: rgba(67, 226, 208, 0.14);
+}
+
+.busy-options input:focus-visible + span {
+  outline: 2px solid #43e2d0;
+  outline-offset: 2px;
+}
+
 .calendar-widget {
   min-height: 150px;
 }
@@ -4323,6 +4379,14 @@ body.app-active .ambient-waves {
             </div>
             <span class="field-error" id="ageError" aria-live="polite"></span>
           </div>
+          <fieldset class="onboarding-field onboarding-busy">
+            <legend class="field-label">How busy do you want your home screen?</legend>
+            <div class="busy-options">
+              <label><input type="radio" name="homeLayout" value="minimal" /><span>Minimal</span></label>
+              <label><input type="radio" name="homeLayout" value="balanced" checked /><span>Balanced</span></label>
+              <label><input type="radio" name="homeLayout" value="everything" /><span>Everything</span></label>
+            </div>
+          </fieldset>
           <button class="onboarding-submit" type="submit">
             <span>Continue to Effixience</span>
             <svg class="icon"><use href="#i-chevron-right"></use></svg>
@@ -6132,12 +6196,15 @@ body.app-active .ambient-waves {
 
   function finishOnboarding(profile) {
     state.profile = profile;
+    const layout = els.onboardingForm.elements.homeLayout.value;
+    state.homeWidgets = [...(HOME_PRESETS[layout] || HOME_PRESETS.balanced)];
     saveState();
     setAppTheme(true);
     els.onboarding.hidden = true;
     els.appShell.removeAttribute('inert');
     els.appShell.removeAttribute('aria-hidden');
     renderAll();
+    renderHomeWidgets();
     showToast('Your space is ready.');
     window.setTimeout(() => els.addTaskButton.focus(), 50);
   }
