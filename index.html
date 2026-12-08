@@ -5480,7 +5480,7 @@ body.app-active .ambient-waves {
   function tidyHomeGrids() {
     const sideColumn = $('.side-column');
     sideColumn.hidden = !Array.from(sideColumn.children).some((child) => !child.hidden);
-    $('.home-top-grid, .dashboard-grid, .bottom-grid').forEach((grid) => {
+    $$('.home-top-grid, .dashboard-grid, .bottom-grid').forEach((grid) => {
       const visible = Array.from(grid.children).filter((child) => !child.hidden).length;
       grid.hidden = visible === 0;
       grid.classList.toggle('is-single', visible === 1);
@@ -6543,7 +6543,7 @@ body.app-active .ambient-waves {
     });
     els.logoutConfirm.addEventListener('click', handleLogout);
     els.homeWidgetToggles.addEventListener('change', () => {
-      state.homeWidgets = $('input', els.homeWidgetToggles).filter((box) => box.checked).map((box) => box.value);
+      state.homeWidgets = $$('input', els.homeWidgetToggles).filter((box) => box.checked).map((box) => box.value);
       saveState();
       renderHomeWidgets();
     });
