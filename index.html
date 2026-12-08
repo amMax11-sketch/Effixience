@@ -4204,6 +4204,326 @@ body.app-active .ambient-waves {
 }
 
 
+
+/* Home screen widgets (Phase 2): hidden cards and empty rows collapse; a lone card takes the full row. */
+.page-wrap [hidden] {
+  display: none !important;
+}
+
+.home-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 360px);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.dashboard-grid.is-single,
+.bottom-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.onboarding-busy {
+  margin-right: 0;
+  margin-left: 0;
+  padding: 0;
+  border: 0;
+}
+
+.onboarding-busy legend {
+  padding: 0;
+}
+
+.busy-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.busy-options label {
+  position: relative;
+  cursor: pointer;
+}
+
+.onboarding-card .busy-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.busy-options span {
+  display: block;
+  padding: 12px 6px;
+  color: #dce7e4;
+  border: 1px solid rgba(174, 187, 184, 0.46);
+  border-radius: 10px;
+  background: rgba(9, 14, 14, 0.7);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.busy-options label:hover span {
+  border-color: rgba(190, 205, 201, 0.75);
+}
+
+.busy-options input:checked + span {
+  border-color: #43e2d0;
+  background: rgba(67, 226, 208, 0.14);
+}
+
+.busy-options input:focus-visible + span {
+  outline: 2px solid #43e2d0;
+  outline-offset: 2px;
+}
+
+.home-widget-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.home-widget-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.modal .home-widget-toggles input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: #43e2d0;
+}
+
+#taskDeadline {
+  color-scheme: dark;
+}
+
+.notification-button {
+  position: relative;
+}
+
+.bell-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  color: var(--app-bg, #0b0b10);
+  border-radius: 9px;
+  background: var(--app-neon-pink, #ff3ea5);
+  font-family: var(--app-mono, monospace);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+.reminder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reminder-item {
+  display: flex;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 0.78rem;
+  border-bottom: 1px solid rgba(174, 187, 184, 0.2);
+}
+
+.reminder-item.is-shown {
+  opacity: 0.6;
+}
+
+.reminder-when {
+  flex: 0 0 52px;
+  font-weight: 700;
+}
+
+.reminder-empty {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.deadline-hint {
+  margin: 8px 0 0;
+  color: var(--muted-2);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+/* Calendar (Phase 3): month grid with deadline "threads" drawn over it in one SVG. */
+.calendar-page {
+  margin-bottom: 16px;
+}
+
+.calendar-panel {
+  padding: 25px 25px 21px;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cal-title {
+  flex: 1;
+  color: var(--app-text);
+  font-family: var(--app-mono);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.cal-nav {
+  width: 30px;
+  height: 30px;
+  color: var(--app-neon-pink);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: transparent;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cal-nav:hover {
+  border-color: var(--app-border-pink);
+  background: var(--app-hover-bg);
+}
+
+.cal-weekdays,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cal-weekdays span {
+  padding-bottom: 6px;
+  color: var(--app-text-muted);
+  font-family: var(--app-mono);
+  font-size: 0.62rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.cal-body {
+  position: relative;
+}
+
+.cal-grid {
+  grid-auto-rows: 64px;
+}
+
+.cal-day {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 6px 8px;
+  color: var(--app-text);
+  border: 1px solid var(--app-border-soft);
+  background: transparent;
+  font-family: var(--app-mono);
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.cal-day:hover {
+  background: var(--app-hover-bg);
+}
+
+.cal-day.is-outside {
+  color: var(--app-text-muted);
+  opacity: 0.5;
+}
+
+.cal-day.is-today {
+  color: var(--app-neon-pink);
+  border-color: var(--app-border-pink);
+  font-weight: 700;
+}
+
+.cal-day.has-deadline::before {
+  width: 6px;
+  height: 6px;
+  margin: 4px auto 0 0;
+  border-radius: 50%;
+  background: var(--app-neon-pink);
+  content: "";
+}
+
+.cal-threads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cal-thread {
+  fill: none;
+  stroke: var(--app-neon-purple);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cal-thread.high {
+  stroke: var(--app-neon-pink);
+}
+
+.cal-thread.low {
+  stroke: var(--app-text-muted);
+}
+
+.cal-thread.is-leaving {
+  animation: cal-thread-out 700ms ease forwards;
+}
+
+@keyframes cal-thread-out {
+  to {
+    opacity: 0;
+    stroke-width: 0;
+  }
+}
+
+.calendar--compact .cal-grid {
+  grid-auto-rows: 34px;
+}
+
+.calendar--compact .cal-day {
+  padding: 3px 5px;
+  font-size: 0.66rem;
+}
+
+.calendar--compact .cal-day.has-deadline::before {
+  width: 4px;
+  height: 4px;
+  margin-top: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-thread.is-leaving {
+    animation-duration: 1ms;
+  }
+}
+
+.calendar-widget {
+  min-height: 153px;
+  padding: 21px 22px 17px;
+}
 </style>
   </head>
   <body>
@@ -4302,6 +4622,14 @@ body.app-active .ambient-waves {
             </div>
             <span class="field-error" id="ageError" aria-live="polite"></span>
           </div>
+          <fieldset class="onboarding-field onboarding-busy">
+            <legend class="field-label">How busy do you want your home screen?</legend>
+            <div class="busy-options">
+              <label><input type="radio" name="homeLayout" value="minimal" /><span>Minimal</span></label>
+              <label><input type="radio" name="homeLayout" value="balanced" checked /><span>Balanced</span></label>
+              <label><input type="radio" name="homeLayout" value="everything" /><span>Everything</span></label>
+            </div>
+          </fieldset>
           <button class="onboarding-submit" type="submit">
             <span>Continue to Effixience</span>
             <svg class="icon"><use href="#i-chevron-right"></use></svg>
@@ -4352,6 +4680,9 @@ body.app-active .ambient-waves {
           <button class="nav-item is-active" data-scroll-target="todaySection" type="button">
             <svg class="icon"><use href="#i-today"></use></svg><span>Today</span>
           </button>
+          <button class="nav-item" data-scroll-target="calendarPanel" type="button">
+            <svg class="icon"><use href="#i-today"></use></svg><span>Calendar</span>
+          </button>
           <button class="nav-item" data-scroll-target="tasksPanel" type="button">
             <svg class="icon"><use href="#i-tasks"></use></svg><span>Tasks</span><em id="navTaskCount">0</em>
           </button>
@@ -4363,6 +4694,9 @@ body.app-active .ambient-waves {
           </button>
           <button class="nav-item" data-scroll-target="donorPanel" type="button">
             <svg class="icon"><use href="#i-dopamine"></use></svg><span>Dopamine Donor</span><em id="navDonorBalance">0m</em>
+          </button>
+          <button class="nav-item" data-scroll-target="intentionPanel" type="button">
+            <svg class="icon"><use href="#i-target"></use></svg><span>Weekly intention</span>
           </button>
         </nav>
 
@@ -4389,8 +4723,8 @@ body.app-active .ambient-waves {
           <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong>Today</strong></div>
           <div class="topbar-actions">
             <div class="topbar-date" id="topbarDate"></div>
-            <button class="round-button notification-button" type="button" data-toast="No new notifications" aria-label="Notifications">
-              <svg class="icon"><use href="#i-bell"></use></svg>
+            <button class="round-button notification-button" id="bellButton" type="button" aria-label="Reminders">
+              <svg class="icon"><use href="#i-bell"></use></svg><span class="bell-badge" id="bellBadge" aria-hidden="true" hidden></span>
             </button>
             <button class="top-avatar" id="topAvatar" type="button" aria-label="Open profile"></button>
           </div>
@@ -4406,7 +4740,20 @@ body.app-active .ambient-waves {
             <button class="primary-button" id="addTaskButton" type="button"><svg class="icon"><use href="#i-plus"></use></svg><span>Add task</span></button>
           </section>
 
-          <section class="stats-grid" aria-label="Your progress">
+          <section class="calendar-page" id="calendarPanel" hidden>
+            <article class="panel calendar-panel">
+              <div class="panel-heading"><div><h2>Calendar</h2><p>Pick a day to set a task deadline.</p></div><button class="close-button" id="closeCalendar" type="button" aria-label="Close calendar"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+              <div class="calendar" data-calendar="full"></div>
+            </article>
+          </section>
+
+          <section class="home-top-grid">
+            <article class="panel calendar-widget" id="calendarWidget">
+              <div class="calendar calendar--compact" data-calendar="compact"></div>
+            </article>
+          </section>
+
+          <section class="stats-grid" id="statsSection" aria-label="Your progress">
             <article class="stat-card stat-card--tasks">
               <div class="stat-card-head"><span class="stat-label">Open tasks</span><span class="stat-icon"><svg class="icon"><use href="#i-tasks"></use></svg></span></div>
               <div class="stat-number" id="openTaskStat">0</div>
@@ -4418,7 +4765,7 @@ body.app-active .ambient-waves {
               <div class="stat-foot"><span id="completedTaskFoot">No completed tasks yet</span></div>
             </article>
             <article class="stat-card stat-card--focus">
-              <div class="stat-card-head"><span class="stat-label">Focus time</span><span class="stat-icon"><svg class="icon"><use href="#i-focus"></use></svg></span></div>
+              <div class="stat-card-head"><span class="stat-label">Focused today</span><span class="stat-icon"><svg class="icon"><use href="#i-focus"></use></svg></span></div>
               <div class="stat-number" id="focusStat">0<span>m</span></div>
               <div class="stat-foot"><span id="focusStatFoot">0 sessions completed</span></div>
             </article>
@@ -4468,8 +4815,10 @@ body.app-active .ambient-waves {
                 <span class="field-error timer-custom-error" id="customMinutesError" aria-live="polite"></span>
                 <div class="timer-sound-row">
                   <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><svg class="icon"><use href="#i-bell"></use></svg><span id="soundToggleLabel">Sound on</span></button>
+                  <button class="sound-toggle" id="floatTimerButton" type="button"><svg class="icon"><use href="#i-focus"></use></svg><span>Float timer</span></button>
                 </div>
-                <p class="focus-note"><svg class="icon"><use href="#i-spark"></use></svg> Completed time is added only when a session finishes.</p>
+                <p class="focus-note"><svg class="icon"><use href="#i-focus"></use></svg> Total focus time: <strong id="focusTotal">0m</strong></p>
+                <p class="focus-note"><svg class="icon"><use href="#i-spark"></use></svg> Every focused minute counts, even if you stop early.</p>
               </article>
 
               <article class="panel donor-panel" id="donorPanel">
@@ -4516,12 +4865,12 @@ body.app-active .ambient-waves {
           </section>
 
           <section class="bottom-grid">
-            <article class="panel activity-panel">
+            <article class="panel activity-panel" id="activityPanel">
               <div class="panel-heading"><div><h2>Focus activity</h2><p>Only your completed sessions appear here.</p></div><span class="activity-period">This week</span></div>
               <div class="activity-summary"><strong id="weeklyFocusTotal">0m</strong><span id="weeklySessionCount">0 completed sessions</span></div>
               <div class="chart" id="activityChart" aria-label="Weekly focus activity chart"></div>
             </article>
-            <article class="panel intention-panel">
+            <article class="panel intention-panel" id="intentionPanel">
               <div class="intention-top"><span class="section-kicker">WEEKLY INTENTION</span><span class="intention-icon"><svg class="icon"><use href="#i-target"></use></svg></span></div>
               <h2 id="intentionTitle">Choose what<br /><em>matters this week.</em></h2>
               <p id="intentionCopy">Set one clear intention to give your attention a direction.</p>
@@ -4543,6 +4892,14 @@ body.app-active .ambient-waves {
           <input id="taskTitle" name="title" type="text" placeholder="Enter a task" autocomplete="off" required maxlength="100" />
           <span class="field-error" id="taskTitleError" aria-live="polite"></span>
           <div class="form-grid"><div><label class="field-label" for="taskDue">When</label><select id="taskDue" name="due"><option value="Today">Today</option><option value="Tomorrow">Tomorrow</option><option value="This week">This week</option><option value="Later">Later</option></select></div><div><label class="field-label" for="taskPriority">Priority</label><select id="taskPriority" name="priority"><option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option></select></div></div>
+          <label class="field-label" for="taskHasDeadline">Is there a deadline?</label>
+          <select id="taskHasDeadline" name="hasDeadline"><option value="no">No</option><option value="yes">Yes</option></select>
+          <div id="taskDeadlineRow" hidden>
+            <label class="field-label" for="taskDeadline">Deadline date</label>
+            <input id="taskDeadline" name="deadline" type="date" aria-describedby="taskDeadlineError" />
+            <span class="field-error" id="taskDeadlineError" aria-live="polite"></span>
+            <p class="deadline-hint">You'll get a reminder 5 days before (High), 3 days (Medium) or 1 day (Low), and again on the day.</p>
+          </div>
           <label class="field-label" for="taskNote">A little context <span>(optional)</span></label>
           <textarea id="taskNote" name="note" rows="3" placeholder="Add a note" maxlength="240"></textarea>
           <div class="modal-actions"><button class="secondary-button" data-close-modal="taskModal" type="button">Not now</button><button class="primary-button" type="submit"><svg class="icon"><use href="#i-plus"></use></svg> Add task</button></div>
@@ -4564,6 +4921,22 @@ body.app-active .ambient-waves {
       </section>
     </div>
 
+    <div class="modal-backdrop" id="deadlineModal" hidden>
+      <section class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="deadlineModalTitle">
+        <div class="modal-header"><div><span class="section-kicker">SET A DEADLINE</span><h2 id="deadlineModalTitle"></h2></div><button class="close-button" data-close-modal="deadlineModal" type="button" aria-label="Close"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+        <form id="deadlineForm" novalidate><label class="field-label" for="deadlineTask">Which task is due on this day?</label><select id="deadlineTask" name="task"></select><div class="modal-actions"><button class="secondary-button" id="deadlineNewTask" type="button">New task</button><button class="primary-button" id="deadlineSubmit" type="submit">Set deadline</button></div></form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="remindersModal" hidden>
+      <section class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="remindersModalTitle">
+        <div class="modal-header"><div><span class="section-kicker">STAY AHEAD</span><h2 id="remindersModalTitle">Reminders</h2></div><button class="close-button" data-close-modal="remindersModal" type="button" aria-label="Close"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+        <ul class="reminder-list" id="reminderList"></ul>
+        <p class="reminder-empty" id="reminderEmpty">No upcoming reminders. Add a task with a deadline to get some.</p>
+        <p class="deadline-hint">Reminders only appear while Effixience is open in a browser tab, or installed as an app.</p>
+      </section>
+    </div>
+
     <div class="modal-backdrop" id="settingsModal" hidden>
       <section class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
         <div class="modal-header"><div><span class="section-kicker">YOUR SPACE</span><h2 id="settingsModalTitle">Settings</h2></div><button class="close-button" data-close-modal="settingsModal" type="button" aria-label="Close"><svg class="icon"><use href="#i-close"></use></svg></button></div>
@@ -4577,6 +4950,12 @@ body.app-active .ambient-waves {
               <div class="settings-detail"><dt>Age</dt><dd id="settingsAge"></dd></div>
             </dl>
           </div>
+        </div>
+
+        <div class="settings-section">
+          <span class="section-kicker">Home screen · Custom</span>
+          <p class="settings-note">Choose what shows on your home screen. The sidebar always lists everything.</p>
+          <div class="home-widget-toggles" id="homeWidgetToggles"></div>
         </div>
 
         <div class="settings-section">
@@ -4609,6 +4988,22 @@ body.app-active .ambient-waves {
   'use strict';
 
   const STORAGE_KEY = 'effixience_state_v1';
+  // Home screen widgets: [key, label, element id]. The sidebar always lists every feature.
+  const HOME_WIDGETS = [
+    ['calendar', 'Calendar', 'calendarWidget'],
+    ['stats', 'Progress stats', 'statsSection'],
+    ['tasks', 'Tasks', 'tasksPanel'],
+    ['focus', 'Focus timer', 'focusCard'],
+    ['donor', 'Dopamine Donor', 'donorPanel'],
+    ['habits', 'Daily habits', 'habitsPanel'],
+    ['activity', 'Focus activity', 'activityPanel'],
+    ['intention', 'Weekly intention', 'intentionPanel'],
+  ];
+  const HOME_PRESETS = {
+    minimal: ['tasks', 'intention'],
+    balanced: ['calendar', 'tasks', 'intention', 'habits'],
+    everything: HOME_WIDGETS.map(([key]) => key),
+  };
   const MAX_AGE = 120;
   const FOCUS_MINUTES_PER_DOPAMINE_MINUTE = 5;
   const ORIGINAL_TITLE = document.title;
@@ -4653,6 +5048,7 @@ body.app-active .ambient-waves {
     completedTaskFoot: $('#completedTaskFoot'),
     focusStat: $('#focusStat'),
     focusStatFoot: $('#focusStatFoot'),
+    focusTotal: $('#focusTotal'),
     streakStat: $('#streakStat'),
     taskSummary: $('#taskSummary'),
     allCount: $('#allCount'),
@@ -4690,6 +5086,14 @@ body.app-active .ambient-waves {
     taskDue: $('#taskDue'),
     taskPriority: $('#taskPriority'),
     taskNote: $('#taskNote'),
+    taskDeadline: $('#taskDeadline'),
+    taskHasDeadline: $('#taskHasDeadline'),
+    bellButton: $('#bellButton'),
+    bellBadge: $('#bellBadge'),
+    reminderList: $('#reminderList'),
+    reminderEmpty: $('#reminderEmpty'),
+    taskDeadlineRow: $('#taskDeadlineRow'),
+    taskDeadlineError: $('#taskDeadlineError'),
     habitModal: $('#habitModal'),
     habitForm: $('#habitForm'),
     habitName: $('#habitName'),
@@ -4703,6 +5107,7 @@ body.app-active .ambient-waves {
     settingsAvatar: $('#settingsAvatar'),
     settingsName: $('#settingsName'),
     settingsAge: $('#settingsAge'),
+    homeWidgetToggles: $('#homeWidgetToggles'),
     settingsLogoutStep: $('#settingsLogoutStep'),
     settingsLogoutConfirm: $('#settingsLogoutConfirm'),
     logoutStart: $('#logoutStart'),
@@ -4768,6 +5173,7 @@ body.app-active .ambient-waves {
         streak: 0,
         lastSessionDate: null,
         history: [],
+        active: null,
       },
       intention: null,
       timerMinutes: 25,
@@ -4777,6 +5183,8 @@ body.app-active .ambient-waves {
         break: null,
       },
       celebrated: [],
+      homeWidgets: [...HOME_PRESETS.balanced],
+      reminders: { shown: [], unseen: 0 },
     };
   }
 
@@ -4819,6 +5227,7 @@ body.app-active .ambient-waves {
           createdAt: Number.isFinite(task.createdAt) ? task.createdAt : Date.now(),
           completed: task.completed === true,
           completedAt: Number.isFinite(task.completedAt) ? task.completedAt : null,
+          deadline: isValidDateKey(task.deadline) ? task.deadline : null,
         }));
     }
 
@@ -4851,6 +5260,33 @@ body.app-active .ambient-waves {
             endedAt: Number.isFinite(entry.endedAt) ? entry.endedAt : null,
           }));
       }
+      // Old saves may hold minutes in totalMinutes that never made it into history; keep them as one entry.
+      const historyMinutes = fresh.focus.history.reduce((sum, entry) => sum + entry.minutes, 0);
+      if (fresh.focus.totalMinutes > historyMinutes) {
+        fresh.focus.history.unshift({
+          id: createId(),
+          date: fresh.focus.lastSessionDate || dateKey(),
+          minutes: fresh.focus.totalMinutes - historyMinutes,
+          startedAt: null,
+          endedAt: null,
+        });
+      }
+      fresh.focus.totalMinutes = Math.max(fresh.focus.totalMinutes, historyMinutes);
+      const active = raw.focus.active;
+      if (
+        active &&
+        Number.isFinite(active.startedAt) &&
+        Number.isFinite(active.durationSeconds) && active.durationSeconds > 0 &&
+        Number.isFinite(active.remainingSeconds) && active.remainingSeconds >= 0 &&
+        (active.endAt === null || Number.isFinite(active.endAt))
+      ) {
+        fresh.focus.active = {
+          startedAt: active.startedAt,
+          durationSeconds: active.durationSeconds,
+          remainingSeconds: Math.min(active.remainingSeconds, active.durationSeconds),
+          endAt: active.endAt,
+        };
+      }
     }
 
     fresh.intention = typeof raw.intention === 'string' && raw.intention.trim()
@@ -4877,6 +5313,17 @@ body.app-active .ambient-waves {
       ) {
         fresh.dopamine.break = { startedAt: activeBreak.startedAt, endAt: activeBreak.endAt };
       }
+    }
+
+    if (raw.reminders && typeof raw.reminders === 'object') {
+      fresh.reminders.shown = Array.isArray(raw.reminders.shown)
+        ? raw.reminders.shown.filter((key) => typeof key === 'string').slice(-500)
+        : [];
+      fresh.reminders.unseen = Number.isInteger(raw.reminders.unseen) && raw.reminders.unseen > 0 ? raw.reminders.unseen : 0;
+    }
+
+    if (Array.isArray(raw.homeWidgets)) {
+      fresh.homeWidgets = HOME_WIDGETS.map(([key]) => key).filter((key) => raw.homeWidgets.includes(key));
     }
 
     fresh.celebrated = Array.isArray(raw.celebrated)
@@ -5035,7 +5482,8 @@ body.app-active .ambient-waves {
     setText(els.openTaskFoot, openTasks ? `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} still open` : 'Nothing open yet');
     setNumber(els.completedStat, completedTasks);
     setText(els.completedTaskFoot, completedTasks ? `${completedTasks} ${completedTasks === 1 ? 'task' : 'tasks'} completed` : 'No completed tasks yet');
-    setNumber(els.focusStat, formatMinutes(state.focus.totalMinutes));
+    setNumber(els.focusStat, formatMinutes(todayFocusMinutes()));
+    setText(els.focusTotal, formatMinutes(state.focus.totalMinutes));
     setText(els.focusStatFoot, `${state.focus.sessions} ${state.focus.sessions === 1 ? 'session' : 'sessions'} completed`);
     const yesterday = startOfDay();
     yesterday.setDate(yesterday.getDate() - 1);
@@ -5127,6 +5575,13 @@ body.app-active .ambient-waves {
       priority.className = `task-priority ${task.priority.toLowerCase()}`;
       priority.textContent = task.priority;
       meta.append(due, dot, priority);
+      if (task.deadline && !task.completed) {
+        const deadline = document.createElement('span');
+        deadline.textContent = `Due ${formatDate(parseDateKey(task.deadline), { month: 'short', day: 'numeric' })}`;
+        const deadlineDot = document.createElement('span');
+        deadlineDot.className = 'task-meta-dot';
+        meta.append(deadlineDot, deadline);
+      }
       copy.append(title, meta);
 
       const remove = document.createElement('button');
@@ -5218,7 +5673,7 @@ body.app-active .ambient-waves {
       return date >= weekStart && date < weekEnd;
     }).length;
     setText(els.weeklyFocusTotal, formatMinutes(total));
-    setText(els.weeklySessionCount, `${count} completed ${count === 1 ? 'session' : 'sessions'}`);
+    setText(els.weeklySessionCount, `${count} focus ${count === 1 ? 'session' : 'sessions'}`);
 
     const max = Math.max(...values, 0);
     els.activityChart.replaceChildren();
@@ -5264,7 +5719,87 @@ body.app-active .ambient-waves {
     }
   }
 
+  function todayFocusMinutes() {
+    const today = dateKey();
+    return state.focus.history
+      .filter((entry) => entry.date === today)
+      .reduce((sum, entry) => sum + entry.minutes, 0);
+  }
+
+  // Floating timer: one scoreboard element, shown in an always-on-top Picture-in-Picture window where the
+  // browser supports it, otherwise in a small draggable box on the page. Its CSS is a string so the
+  // separate Picture-in-Picture window can get the same styles.
+  const SCOREBOARD_CSS = `
+    .score-board { display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: #f8f5ff;
+      background: #050308; border: 1px solid rgba(255, 42, 138, 0.42); border-radius: 10px;
+      box-shadow: 0 0 18px rgba(255, 42, 138, 0.35); font-family: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+      user-select: none; }
+    .score-label { padding: 4px 7px; color: #050308; background: #ff2a8a; border-radius: 5px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; }
+    .score-time { min-width: 4.2ch; color: #ff2a8a; font-size: 1.9rem; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 0 12px rgba(255, 42, 138, 0.6); }
+    .score-side { display: flex; flex: 1; flex-direction: column; gap: 3px; color: #c9bdd4; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+    .score-board button { color: #f8f5ff; background: transparent; border: 1px solid rgba(255, 42, 138, 0.42); border-radius: 6px; font: inherit; font-size: 0.7rem; cursor: pointer; }
+    .score-toggle { padding: 6px 9px; }
+    .score-close { width: 26px; height: 26px; }
+    .score-board button:hover { background: rgba(255, 42, 138, 0.18); }
+    .score-board button:focus-visible { outline: 2px solid #ff2a8a; outline-offset: 2px; }
+    .float-timer { position: fixed; right: 20px; bottom: 20px; z-index: 900; cursor: grab; touch-action: none; }
+    .float-timer.is-dragging { cursor: grabbing; }
+  `;
+  const scoreboard = document.createElement('div');
+  scoreboard.className = 'score-board';
+  scoreboard.innerHTML = `
+    <span class="score-label">FOCUS</span>
+    <strong class="score-time" role="timer">25:00</strong>
+    <span class="score-side"><span class="score-status">Ready</span><span class="score-today">Today 0m</span></span>
+    <button class="score-toggle" type="button">Start</button>
+    <button class="score-close" type="button" aria-label="Close floating timer">✕</button>`;
+  const floatBox = document.createElement('div');
+  floatBox.className = 'float-timer';
+  let floatWindow = null;
+
+  function renderScoreboard() {
+    if (!scoreboard.isConnected) return;
+    const paused = !timer.running && timer.startedAt && timer.remainingSeconds < timer.durationSeconds;
+    setText($('.score-time', scoreboard), formatTimer(timer.remainingSeconds));
+    setText($('.score-status', scoreboard), timer.running ? 'Running' : paused ? 'Paused' : 'Ready');
+    setText($('.score-today', scoreboard), `Today ${formatMinutes(todayFocusMinutes())}`);
+    setText($('.score-toggle', scoreboard), timer.running ? 'Pause' : paused ? 'Resume' : 'Start');
+  }
+
+  function closeFloatTimer() {
+    if (floatWindow) floatWindow.close();
+    floatBox.remove();
+  }
+
+  async function openFloatTimer() {
+    if (scoreboard.isConnected) return;
+    if ('documentPictureInPicture' in window) {
+      try {
+        floatWindow = await window.documentPictureInPicture.requestWindow({ width: 380, height: 82 });
+        const style = floatWindow.document.createElement('style');
+        style.textContent = `${SCOREBOARD_CSS} body { margin: 0; background: #050308; } .score-board { min-height: 100vh; box-sizing: border-box; border-radius: 0; }`;
+        floatWindow.document.head.append(style);
+        floatWindow.document.title = 'Effixience focus';
+        floatWindow.document.body.append(scoreboard);
+        // Closing the window from its own title bar also puts the scoreboard away.
+        floatWindow.addEventListener('pagehide', () => {
+          floatWindow = null;
+          scoreboard.remove();
+        });
+        renderScoreboard();
+        return;
+      } catch (error) {
+        floatWindow = null;
+        // Blocked or unsupported here: fall back to the in-page box below.
+      }
+    }
+    floatBox.append(scoreboard);
+    document.body.append(floatBox);
+    renderScoreboard();
+  }
+
   function renderTimer() {
+    renderScoreboard();
     setText(els.timerDisplay, formatTimer(timer.remainingSeconds));
     const progress = timer.durationSeconds ? 1 - timer.remainingSeconds / timer.durationSeconds : 0;
     const degrees = Math.max(0, Math.min(360, progress * 360));
@@ -5290,6 +5825,234 @@ body.app-active .ambient-waves {
     els.focusStatus.className = `focus-live${modifier ? ` ${modifier}` : ''}`;
   }
 
+  // Calendar: the full view (sidebar) and the compact home widget each keep their own shown month.
+  const calendarMonths = { full: startOfMonth(), compact: startOfMonth() };
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function startOfMonth(date = new Date()) {
+    return new Date(date.getFullYear(), date.getMonth(), 1);
+  }
+
+  function buildCalendar(root) {
+    const which = root.dataset.calendar;
+    const yearButtons = which === 'full';
+    root.innerHTML = `
+      <div class="cal-header">
+        ${yearButtons ? '<button class="cal-nav" type="button" data-cal-step="-12" aria-label="Previous year">«</button>' : ''}
+        <button class="cal-nav" type="button" data-cal-step="-1" aria-label="Previous month">‹</button>
+        <strong class="cal-title" aria-live="polite"></strong>
+        <button class="cal-nav" type="button" data-cal-step="1" aria-label="Next month">›</button>
+        ${yearButtons ? '<button class="cal-nav" type="button" data-cal-step="12" aria-label="Next year">»</button>' : ''}
+      </div>
+      <div class="cal-weekdays" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+      <div class="cal-body"><div class="cal-grid"></div><svg class="cal-threads" aria-hidden="true" preserveAspectRatio="none"></svg></div>`;
+    root.addEventListener('click', (event) => {
+      const step = event.target.closest('[data-cal-step]');
+      if (step) {
+        const month = calendarMonths[which];
+        calendarMonths[which] = new Date(month.getFullYear(), month.getMonth() + Number(step.dataset.calStep), 1);
+        renderCalendar(root);
+        return;
+      }
+      const day = event.target.closest('[data-date]');
+      if (day) openDeadlinePicker(day.dataset.date, day);
+    });
+  }
+
+  // Reminders: each open task with a deadline gets one reminder ahead of time (by priority) and one on the day.
+  const REMINDER_LEAD_DAYS = { High: 5, Medium: 3, Low: 1 };
+
+  function listReminders() {
+    return state.tasks
+      .filter((task) => task.deadline && !task.completed)
+      .flatMap((task) => {
+        const early = parseDateKey(task.deadline);
+        early.setDate(early.getDate() - REMINDER_LEAD_DAYS[task.priority]);
+        return [
+          { key: `${task.id}:early:${task.deadline}`, date: dateKey(early), task },
+          { key: `${task.id}:due:${task.deadline}`, date: task.deadline, task },
+        ];
+      })
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  function reminderText(task) {
+    const days = Math.round((startOfDay(parseDateKey(task.deadline)) - startOfDay()) / (24 * 60 * 60 * 1000));
+    if (days <= 0) return `"${task.title}" is due today.`;
+    if (days === 1) return `"${task.title}" is due tomorrow.`;
+    return `"${task.title}" is due in ${days} days.`;
+  }
+
+  // Fires reminders whose day has come. Each key is saved once shown, so no reminder ever shows twice.
+  function checkReminders() {
+    if (!state.profile) return;
+    const today = dateKey();
+    const due = listReminders().filter(
+      (reminder) => reminder.date <= today && reminder.task.deadline >= today && !state.reminders.shown.includes(reminder.key),
+    );
+    if (!due.length) return;
+    // A task can have both reminders due at once (e.g. the app was closed for days); show it only once.
+    const tasks = [...new Set(due.map((reminder) => reminder.task))];
+    state.reminders.shown = [...state.reminders.shown, ...due.map((reminder) => reminder.key)].slice(-500);
+    state.reminders.unseen += tasks.length;
+    saveState();
+    let notified = false;
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        tasks.forEach((task) => new Notification('Effixience reminder', { body: reminderText(task), tag: `effixience-${task.id}` }));
+        notified = true;
+      }
+    } catch (error) {
+      // Some mobile browsers only allow notifications from an installed app; the banner below covers that.
+    }
+    if (!notified) showPersistentAlert(tasks.map(reminderText).join(' '));
+    renderReminderBadge();
+  }
+
+  function renderReminderBadge() {
+    const unseen = state.reminders.unseen;
+    els.bellBadge.hidden = unseen === 0;
+    setText(els.bellBadge, unseen > 9 ? '9+' : String(unseen));
+    els.bellButton.setAttribute('aria-label', unseen ? `Reminders, ${unseen} new` : 'Reminders');
+  }
+
+  function openReminders() {
+    const today = dateKey();
+    const upcoming = listReminders().filter((reminder) => reminder.task.deadline >= today);
+    els.reminderList.replaceChildren(...upcoming.map((reminder) => {
+      const item = document.createElement('li');
+      item.className = `reminder-item${reminder.date <= today ? ' is-shown' : ''}`;
+      const when = document.createElement('span');
+      when.className = 'reminder-when';
+      when.textContent = reminder.date === today ? 'Today' : formatDate(parseDateKey(reminder.date), { month: 'short', day: 'numeric' });
+      const what = document.createElement('span');
+      what.textContent = `${reminder.task.title}, due ${formatDate(parseDateKey(reminder.task.deadline), { weekday: 'short', month: 'short', day: 'numeric' })}`;
+      item.append(when, what);
+      return item;
+    }));
+    els.reminderEmpty.hidden = upcoming.length > 0;
+    state.reminders.unseen = 0;
+    saveState();
+    renderReminderBadge();
+    openModal('remindersModal', els.bellButton);
+  }
+
+  let deadlinePickDate = null;
+
+  function openDeadlinePicker(key, trigger) {
+    deadlinePickDate = key;
+    setText($('#deadlineModalTitle'), formatDate(parseDateKey(key), { weekday: 'long', month: 'long', day: 'numeric' }));
+    const select = $('#deadlineTask');
+    const open = state.tasks.filter((task) => !task.completed);
+    select.replaceChildren(...open.map((task) => {
+      const option = document.createElement('option');
+      option.value = task.id;
+      option.textContent = task.deadline
+        ? `${task.title} (due ${formatDate(parseDateKey(task.deadline), { month: 'short', day: 'numeric' })})`
+        : task.title;
+      return option;
+    }));
+    if (!open.length) select.append(new Option('No open tasks yet. Add a new one.', ''));
+    select.disabled = !open.length;
+    $('#deadlineSubmit').disabled = !open.length;
+    openModal('deadlineModal', trigger);
+  }
+
+  function handleDeadlineSubmit(event) {
+    event.preventDefault();
+    const task = state.tasks.find((candidate) => candidate.id === $('#deadlineTask').value);
+    if (!task || !deadlinePickDate) return;
+    task.deadline = deadlinePickDate;
+    requestNotificationPermission();
+    saveState();
+    renderAll();
+    closeModal('deadlineModal');
+    showToast(`Deadline set for ${formatDate(parseDateKey(deadlinePickDate), { month: 'short', day: 'numeric' })}.`);
+    checkReminders();
+  }
+
+  function renderCalendars() {
+    $$('[data-calendar]').forEach(renderCalendar);
+  }
+
+  function renderCalendar(root) {
+    const month = calendarMonths[root.dataset.calendar];
+    const year = month.getFullYear();
+    const monthIndex = month.getMonth();
+    setText($('.cal-title', root), formatDate(month, { month: 'long', year: 'numeric' }));
+    const offset = (month.getDay() + 6) % 7;
+    const weeks = Math.ceil((offset + new Date(year, monthIndex + 1, 0).getDate()) / 7);
+    const keys = Array.from({ length: weeks * 7 }, (_, index) => dateKey(new Date(year, monthIndex, 1 - offset + index)));
+    const deadlineCounts = {};
+    state.tasks.forEach((task) => {
+      if (task.deadline && !task.completed) deadlineCounts[task.deadline] = (deadlineCounts[task.deadline] || 0) + 1;
+    });
+    const today = dateKey();
+    $('.cal-grid', root).replaceChildren(...keys.map((key) => {
+      const date = parseDateKey(key);
+      const count = deadlineCounts[key] || 0;
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cal-day';
+      cell.dataset.date = key;
+      cell.classList.toggle('is-outside', date.getMonth() !== monthIndex);
+      cell.classList.toggle('is-today', key === today);
+      cell.classList.toggle('has-deadline', count > 0);
+      cell.textContent = String(date.getDate());
+      cell.setAttribute('aria-label', `${formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' })}${count ? `, ${count} ${count === 1 ? 'deadline' : 'deadlines'}` : ''}`);
+      return cell;
+    }));
+    renderThreads($('.cal-threads', root), keys);
+  }
+
+  // Each open task with a deadline gets a line from the day it was created to its deadline, wrapping row by row.
+  // A task completed in the last moment is drawn once more with a fade-out animation.
+  function renderThreads(svg, keys) {
+    const weeks = keys.length / 7;
+    const first = keys[0];
+    const last = keys[keys.length - 1];
+    const now = Date.now();
+    svg.setAttribute('viewBox', `0 0 700 ${weeks * 100}`);
+    const threads = state.tasks.filter((task) => task.deadline && (!task.completed || now - task.completedAt < 1500));
+    svg.replaceChildren(...threads.flatMap((task, lane) => {
+      const created = dateKey(new Date(task.createdAt));
+      const from = created < task.deadline ? created : task.deadline;
+      const to = created < task.deadline ? task.deadline : created;
+      if (to < first || from > last) return [];
+      const start = from < first ? 0 : keys.indexOf(from);
+      const end = to > last ? keys.length - 1 : keys.indexOf(to);
+      const y = 80 + (lane % 4) * 5;
+      let path = '';
+      for (let row = Math.floor(start / 7); row <= Math.floor(end / 7); row += 1) {
+        const x1 = row === Math.floor(start / 7) ? (start % 7) * 100 + 50 : 0;
+        const x2 = row === Math.floor(end / 7) ? (end % 7) * 100 + 50 : 700;
+        path += `M${x1} ${row * 100 + y}H${x2}`;
+      }
+      const line = document.createElementNS(SVG_NS, 'path');
+      line.setAttribute('d', path);
+      line.setAttribute('class', `cal-thread ${task.priority.toLowerCase()}${task.completed ? ' is-leaving' : ''}`);
+      return [line];
+    }));
+  }
+
+  // Not part of renderAll: a card opened from the sidebar must stay open while it is being used.
+  function renderHomeWidgets() {
+    HOME_WIDGETS.forEach(([key, , id]) => {
+      document.getElementById(id).hidden = !state.homeWidgets.includes(key);
+    });
+    tidyHomeGrids();
+  }
+
+  function tidyHomeGrids() {
+    const sideColumn = $('.side-column');
+    sideColumn.hidden = !Array.from(sideColumn.children).some((child) => !child.hidden);
+    $$('.home-top-grid, .dashboard-grid, .bottom-grid').forEach((grid) => {
+      const visible = Array.from(grid.children).filter((child) => !child.hidden).length;
+      grid.hidden = visible === 0;
+      grid.classList.toggle('is-single', visible === 1);
+    });
+  }
+
   function renderAll() {
     renderDate();
     renderProfile();
@@ -5301,15 +6064,16 @@ body.app-active .ambient-waves {
     renderTimer();
     renderDonor();
     renderSoundToggle();
+    renderCalendars();
+    renderReminderBadge();
   }
 
-  function completeSession() {
-    stopTimerInterval();
-    const minutes = Math.round(timer.durationSeconds / 60);
-    const endedAt = Date.now();
+  // Adds focused minutes to the session list and lifetime total. Returns the total before, for milestones.
+  // shortcut: a session running past midnight is dated by the day it ended; split it if per-day accuracy matters.
+  function logFocusMinutes(minutes, endedAt, completed) {
     const date = dateKey(new Date(endedAt));
     const totalMinutesBefore = state.focus.totalMinutes;
-    state.focus.sessions += 1;
+    if (completed) state.focus.sessions += 1;
     state.focus.totalMinutes += minutes;
     state.focus.streak = nextStreak(state.focus.lastSessionDate, state.focus.streak, date);
     state.focus.lastSessionDate = date;
@@ -5320,11 +6084,47 @@ body.app-active .ambient-waves {
       startedAt: timer.startedAt,
       endedAt,
     });
+    return totalMinutesBefore;
+  }
+
+  // Saves the running or paused timer so closing the tab or sleeping the computer does not lose it.
+  function saveTimerState() {
+    state.focus.active = timer.startedAt
+      ? {
+        startedAt: timer.startedAt,
+        durationSeconds: timer.durationSeconds,
+        remainingSeconds: timer.remainingSeconds,
+        endAt: timer.running ? timer.endAt : null,
+      }
+      : null;
+    saveState();
+  }
+
+  function restoreTimer() {
+    const active = state.focus.active;
+    if (!active) return;
+    timer.durationSeconds = active.durationSeconds;
+    timer.remainingSeconds = active.remainingSeconds;
+    timer.startedAt = active.startedAt;
+    timer.running = active.endAt !== null;
+    timer.endAt = active.endAt;
+    if (timer.running) {
+      stopTimerInterval();
+      timer.intervalId = window.setInterval(tickTimer, 250);
+      tickTimer();
+    }
+    renderTimer();
+  }
+
+  function completeSession(endedAt = Date.now()) {
+    stopTimerInterval();
+    const minutes = Math.round(timer.durationSeconds / 60);
+    const totalMinutesBefore = logFocusMinutes(minutes, endedAt, true);
     timer.running = false;
     timer.remainingSeconds = timer.durationSeconds;
     timer.startedAt = null;
     timer.endAt = null;
-    saveState();
+    saveTimerState();
     renderAll();
     showToast(`${formatMinutes(minutes)} added to your focus history.`);
     announceCompletion(`FOCUS COMPLETE - ${minutes} min logged`);
@@ -5355,7 +6155,7 @@ body.app-active .ambient-waves {
     if (!timer.running || !timer.endAt) return;
     timer.remainingSeconds = Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
     if (timer.remainingSeconds <= 0) {
-      completeSession();
+      completeSession(timer.endAt);
     } else {
       renderTimer();
     }
@@ -5367,6 +6167,7 @@ body.app-active .ambient-waves {
       timer.running = false;
       timer.endAt = null;
       stopTimerInterval();
+      saveTimerState();
       renderTimer();
       return;
     }
@@ -5382,6 +6183,7 @@ body.app-active .ambient-waves {
     timer.endAt = Date.now() + timer.remainingSeconds * 1000;
     stopTimerInterval();
     timer.intervalId = window.setInterval(tickTimer, 250);
+    saveTimerState();
     try {
       ensureAudioContext();
     } catch (error) {
@@ -5393,11 +6195,27 @@ body.app-active .ambient-waves {
 
   function resetTimer() {
     stopTimerInterval();
+    // A session stopped early still counts the whole minutes actually focused.
+    const remaining = timer.running ? Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000)) : timer.remainingSeconds;
+    const focusedMinutes = timer.startedAt ? Math.floor((timer.durationSeconds - remaining) / 60) : 0;
+    let totalMinutesBefore = null;
+    if (focusedMinutes >= 1) totalMinutesBefore = logFocusMinutes(focusedMinutes, Date.now(), false);
     timer.running = false;
     timer.remainingSeconds = timer.durationSeconds;
     timer.startedAt = null;
     timer.endAt = null;
-    renderTimer();
+    saveTimerState();
+    if (totalMinutesBefore === null) {
+      renderTimer();
+      return;
+    }
+    renderAll();
+    showToast(`${formatMinutes(focusedMinutes)} added to your focus history.`);
+    try {
+      evaluateFocusMilestones(totalMinutesBefore);
+    } catch (error) {
+      // A celebration must never break the minutes that were just saved.
+    }
   }
 
   function setTimerPreset(button) {
@@ -5975,12 +6793,15 @@ body.app-active .ambient-waves {
 
   function finishOnboarding(profile) {
     state.profile = profile;
+    const layout = els.onboardingForm.elements.homeLayout.value;
+    state.homeWidgets = [...(HOME_PRESETS[layout] || HOME_PRESETS.balanced)];
     saveState();
     setAppTheme(true);
     els.onboarding.hidden = true;
     els.appShell.removeAttribute('inert');
     els.appShell.removeAttribute('aria-hidden');
     renderAll();
+    renderHomeWidgets();
     showToast('Your space is ready.');
     window.setTimeout(() => els.addTaskButton.focus(), 50);
   }
@@ -6030,6 +6851,15 @@ body.app-active .ambient-waves {
     setText(els.settingsAvatar, profile ? initialsFor(profile.name) : '');
     setText(els.settingsName, profile ? profile.name : '');
     setText(els.settingsAge, profile ? String(profile.age) : '');
+    els.homeWidgetToggles.replaceChildren(...HOME_WIDGETS.map(([key, label]) => {
+      const row = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.value = key;
+      box.checked = state.homeWidgets.includes(key);
+      row.append(box, document.createTextNode(label));
+      return row;
+    }));
   }
 
   function showLogoutStep(step) {
@@ -6085,6 +6915,8 @@ body.app-active .ambient-waves {
   function clearTaskForm() {
     els.taskForm.reset();
     clearFieldError(els.taskTitle, els.taskTitleError);
+    clearFieldError(els.taskDeadline, els.taskDeadlineError);
+    els.taskDeadlineRow.hidden = true;
   }
 
   function clearHabitForm() {
@@ -6106,6 +6938,13 @@ body.app-active .ambient-waves {
       els.taskTitle.focus();
       return;
     }
+    const hasDeadline = els.taskHasDeadline.value === 'yes';
+    if (hasDeadline && !isValidDateKey(els.taskDeadline.value)) {
+      setError(els.taskDeadline, els.taskDeadlineError, 'Please pick a date.');
+      els.taskDeadline.focus();
+      return;
+    }
+    if (hasDeadline) requestNotificationPermission();
     state.tasks.push({
       id: createId(),
       title,
@@ -6115,6 +6954,7 @@ body.app-active .ambient-waves {
       createdAt: Date.now(),
       completed: false,
       completedAt: null,
+      deadline: hasDeadline ? els.taskDeadline.value : null,
     });
     activeFilter = 'all';
     $$('.filter-tab').forEach((tab) => {
@@ -6127,6 +6967,7 @@ body.app-active .ambient-waves {
     closeModal('taskModal');
     clearTaskForm();
     showToast('Task added.');
+    checkReminders();
   }
 
   function handleHabitSubmit(event) {
@@ -6280,6 +7121,58 @@ body.app-active .ambient-waves {
       els.logoutStart.focus();
     });
     els.logoutConfirm.addEventListener('click', handleLogout);
+    $('#closeCalendar').addEventListener('click', () => {
+      $('#calendarPanel').hidden = true;
+    });
+    $('#deadlineForm').addEventListener('submit', handleDeadlineSubmit);
+    els.bellButton.addEventListener('click', openReminders);
+    $('#floatTimerButton').addEventListener('click', openFloatTimer);
+    $('.score-toggle', scoreboard).addEventListener('click', startOrPauseTimer);
+    $('.score-close', scoreboard).addEventListener('click', closeFloatTimer);
+    // Drag the in-page box by any part except its buttons; it is kept inside the window.
+    floatBox.addEventListener('pointerdown', (event) => {
+      if (event.target.closest('button')) return;
+      const box = floatBox.getBoundingClientRect();
+      const offsetX = event.clientX - box.left;
+      const offsetY = event.clientY - box.top;
+      floatBox.setPointerCapture(event.pointerId);
+      floatBox.classList.add('is-dragging');
+      const move = (moveEvent) => {
+        const left = Math.min(Math.max(0, moveEvent.clientX - offsetX), window.innerWidth - box.width);
+        const top = Math.min(Math.max(0, moveEvent.clientY - offsetY), window.innerHeight - box.height);
+        floatBox.style.left = `${left}px`;
+        floatBox.style.top = `${top}px`;
+        floatBox.style.right = 'auto';
+        floatBox.style.bottom = 'auto';
+      };
+      const stop = () => {
+        floatBox.classList.remove('is-dragging');
+        floatBox.removeEventListener('pointermove', move);
+        floatBox.removeEventListener('pointerup', stop);
+        floatBox.removeEventListener('pointercancel', stop);
+      };
+      floatBox.addEventListener('pointermove', move);
+      floatBox.addEventListener('pointerup', stop);
+      floatBox.addEventListener('pointercancel', stop);
+    });
+    $('#deadlineNewTask').addEventListener('click', () => {
+      closeModal('deadlineModal');
+      clearTaskForm();
+      els.taskHasDeadline.value = 'yes';
+      els.taskDeadlineRow.hidden = false;
+      els.taskDeadline.value = deadlinePickDate;
+      openModal('taskModal');
+    });
+    els.taskHasDeadline.addEventListener('change', () => {
+      els.taskDeadlineRow.hidden = els.taskHasDeadline.value !== 'yes';
+      clearFieldError(els.taskDeadline, els.taskDeadlineError);
+    });
+    els.taskDeadline.addEventListener('input', () => clearFieldError(els.taskDeadline, els.taskDeadlineError));
+    els.homeWidgetToggles.addEventListener('change', () => {
+      state.homeWidgets = $$('input', els.homeWidgetToggles).filter((box) => box.checked).map((box) => box.value);
+      saveState();
+      renderHomeWidgets();
+    });
 
     els.customMinutes.addEventListener('input', handleCustomMinutesInput);
     els.customMinutes.addEventListener('change', handleCustomMinutesInput);
@@ -6353,6 +7246,10 @@ body.app-active .ambient-waves {
     els.sidebarScrim.addEventListener('click', closeSidebar);
     $$('.nav-item').forEach((item) => item.addEventListener('click', () => {
       const target = document.getElementById(item.dataset.scrollTarget);
+      if (target && target.hidden) {
+        target.hidden = false;
+        tidyHomeGrids();
+      }
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (window.innerWidth <= 900) closeSidebar();
     }));
@@ -6399,6 +7296,7 @@ body.app-active .ambient-waves {
         syncTimerLengthFromState();
         recoverBreak();
         renderAll();
+        renderHomeWidgets();
       }
     });
   }
@@ -6421,10 +7319,25 @@ body.app-active .ambient-waves {
     }
   }
 
+  $$('[data-calendar]').forEach(buildCalendar);
+  const scoreboardStyle = document.createElement('style');
+  scoreboardStyle.textContent = SCOREBOARD_CSS;
+  document.head.append(scoreboardStyle);
   bindEvents();
   syncTimerLengthFromState();
   renderAll();
+  renderHomeWidgets();
   recoverBreak();
+  restoreTimer();
+  // Redraw once the local date changes, so "Today's focus" resets at midnight even if the app stays open.
+  checkReminders();
+  let renderedDay = dateKey();
+  window.setInterval(() => {
+    checkReminders();
+    if (dateKey() === renderedDay) return;
+    renderedDay = dateKey();
+    renderAll();
+  }, 30 * 1000);
 
   if (state.profile) {
     setAppTheme(true);
