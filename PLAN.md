@@ -7,7 +7,7 @@ Each phase: branch `phase-N-name` from `rebuild`, pull request into `rebuild`. T
 - [x] Phase 2 — Cleaner home screen and layout choice (Minimal / Balanced / Everything, Settings > Custom)
 - [x] Phase 3 — Calendar (month view, task deadlines, SVG "threads", home widget)
 - [x] Phase 4 — Reminders (deadline question, priority lead times, working bell, no duplicates)
-- [ ] Phase 5 — Floating focus timer (Document Picture-in-Picture, draggable fallback)
+- [x] Phase 5 — Floating focus timer (Document Picture-in-Picture, draggable fallback)
 - [ ] Phase 6 — Credits and monster game (ask first: shared balance with Dopamine Donor or two)
 - [ ] Phase 7 — Intro animation (needs `reference/effixience-final-reel.html`; local fonts; Skip / Get started / Replay)
 - [ ] Phase 8 — Installable app (manifest + service worker, offline)
