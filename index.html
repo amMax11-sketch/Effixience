@@ -4204,6 +4204,27 @@ body.app-active .ambient-waves {
 }
 
 
+
+/* Home screen widgets (Phase 2): hidden cards and empty rows collapse; a lone card takes the full row. */
+.page-wrap [hidden] {
+  display: none !important;
+}
+
+.home-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 360px);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.dashboard-grid.is-single,
+.bottom-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.calendar-widget {
+  min-height: 150px;
+}
 </style>
   </head>
   <body>
@@ -4407,6 +4428,12 @@ body.app-active .ambient-waves {
               <p class="welcome-subtitle" id="welcomeSubtitle">A calm place to begin. Add only what you want to accomplish.</p>
             </div>
             <button class="primary-button" id="addTaskButton" type="button"><svg class="icon"><use href="#i-plus"></use></svg><span>Add task</span></button>
+          </section>
+
+          <section class="home-top-grid">
+            <article class="panel calendar-widget" id="calendarWidget">
+              <div class="panel-heading panel-heading--compact"><div><h2>Calendar</h2><p>Your month at a glance will appear here.</p></div></div>
+            </article>
           </section>
 
           <section class="stats-grid" id="statsSection" aria-label="Your progress">
@@ -4613,6 +4640,22 @@ body.app-active .ambient-waves {
   'use strict';
 
   const STORAGE_KEY = 'effixience_state_v1';
+  // Home screen widgets: [key, label, element id]. The sidebar always lists every feature.
+  const HOME_WIDGETS = [
+    ['calendar', 'Calendar', 'calendarWidget'],
+    ['stats', 'Progress stats', 'statsSection'],
+    ['tasks', 'Tasks', 'tasksPanel'],
+    ['focus', 'Focus timer', 'focusCard'],
+    ['donor', 'Dopamine Donor', 'donorPanel'],
+    ['habits', 'Daily habits', 'habitsPanel'],
+    ['activity', 'Focus activity', 'activityPanel'],
+    ['intention', 'Weekly intention', 'intentionPanel'],
+  ];
+  const HOME_PRESETS = {
+    minimal: ['tasks', 'intention'],
+    balanced: ['calendar', 'tasks', 'intention', 'habits'],
+    everything: HOME_WIDGETS.map(([key]) => key),
+  };
   const MAX_AGE = 120;
   const FOCUS_MINUTES_PER_DOPAMINE_MINUTE = 5;
   const ORIGINAL_TITLE = document.title;
@@ -4783,6 +4826,7 @@ body.app-active .ambient-waves {
         break: null,
       },
       celebrated: [],
+      homeWidgets: [...HOME_PRESETS.balanced],
     };
   }
 
@@ -4910,6 +4954,10 @@ body.app-active .ambient-waves {
       ) {
         fresh.dopamine.break = { startedAt: activeBreak.startedAt, endAt: activeBreak.endAt };
       }
+    }
+
+    if (Array.isArray(raw.homeWidgets)) {
+      fresh.homeWidgets = HOME_WIDGETS.map(([key]) => key).filter((key) => raw.homeWidgets.includes(key));
     }
 
     fresh.celebrated = Array.isArray(raw.celebrated)
@@ -5326,6 +5374,24 @@ body.app-active .ambient-waves {
     const dot = document.createElement('i');
     els.focusStatus.append(dot, document.createTextNode(` ${label}`));
     els.focusStatus.className = `focus-live${modifier ? ` ${modifier}` : ''}`;
+  }
+
+  // Not part of renderAll: a card opened from the sidebar must stay open while it is being used.
+  function renderHomeWidgets() {
+    HOME_WIDGETS.forEach(([key, , id]) => {
+      document.getElementById(id).hidden = !state.homeWidgets.includes(key);
+    });
+    tidyHomeGrids();
+  }
+
+  function tidyHomeGrids() {
+    const sideColumn = $('.side-column');
+    sideColumn.hidden = !Array.from(sideColumn.children).some((child) => !child.hidden);
+    $('.home-top-grid, .dashboard-grid, .bottom-grid').forEach((grid) => {
+      const visible = Array.from(grid.children).filter((child) => !child.hidden).length;
+      grid.hidden = visible === 0;
+      grid.classList.toggle('is-single', visible === 1);
+    });
   }
 
   function renderAll() {
@@ -6444,6 +6510,10 @@ body.app-active .ambient-waves {
     els.sidebarScrim.addEventListener('click', closeSidebar);
     $$('.nav-item').forEach((item) => item.addEventListener('click', () => {
       const target = document.getElementById(item.dataset.scrollTarget);
+      if (target && target.hidden) {
+        target.hidden = false;
+        tidyHomeGrids();
+      }
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (window.innerWidth <= 900) closeSidebar();
     }));
@@ -6490,6 +6560,7 @@ body.app-active .ambient-waves {
         syncTimerLengthFromState();
         recoverBreak();
         renderAll();
+        renderHomeWidgets();
       }
     });
   }
@@ -6515,6 +6586,7 @@ body.app-active .ambient-waves {
   bindEvents();
   syncTimerLengthFromState();
   renderAll();
+  renderHomeWidgets();
   recoverBreak();
   restoreTimer();
   // Redraw once the local date changes, so "Today's focus" resets at midnight even if the app stays open.
