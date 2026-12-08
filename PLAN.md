@@ -4,7 +4,7 @@ Each phase: branch `phase-N-name` from `rebuild`, pull request into `rebuild`. T
 
 - [x] Step 0 — Find out where we are; CLAUDE.md and PLAN.md
 - [x] Phase 1 — Focus timer fix (daily reset, lifetime total, session list, survives tab close, early stop counts)
-- [ ] Phase 2 — Cleaner home screen and layout choice (Minimal / Balanced / Everything, Settings > Custom)
+- [x] Phase 2 — Cleaner home screen and layout choice (Minimal / Balanced / Everything, Settings > Custom)
 - [ ] Phase 3 — Calendar (month view, task deadlines, SVG "threads", home widget)
 - [ ] Phase 4 — Reminders (deadline question, priority lead times, working bell, no duplicates)
 - [ ] Phase 5 — Floating focus timer (Document Picture-in-Picture, draggable fallback)

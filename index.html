@@ -4204,6 +4204,106 @@ body.app-active .ambient-waves {
 }
 
 
+
+/* Home screen widgets (Phase 2): hidden cards and empty rows collapse; a lone card takes the full row. */
+.page-wrap [hidden] {
+  display: none !important;
+}
+
+.home-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 360px);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.dashboard-grid.is-single,
+.bottom-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.onboarding-busy {
+  margin-right: 0;
+  margin-left: 0;
+  padding: 0;
+  border: 0;
+}
+
+.onboarding-busy legend {
+  padding: 0;
+}
+
+.busy-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.busy-options label {
+  position: relative;
+  cursor: pointer;
+}
+
+.onboarding-card .busy-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.busy-options span {
+  display: block;
+  padding: 12px 6px;
+  color: #dce7e4;
+  border: 1px solid rgba(174, 187, 184, 0.46);
+  border-radius: 10px;
+  background: rgba(9, 14, 14, 0.7);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.busy-options label:hover span {
+  border-color: rgba(190, 205, 201, 0.75);
+}
+
+.busy-options input:checked + span {
+  border-color: #43e2d0;
+  background: rgba(67, 226, 208, 0.14);
+}
+
+.busy-options input:focus-visible + span {
+  outline: 2px solid #43e2d0;
+  outline-offset: 2px;
+}
+
+.home-widget-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.home-widget-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.modal .home-widget-toggles input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: #43e2d0;
+}
+
+.calendar-widget {
+  min-height: 153px;
+  padding: 21px 22px 17px;
+}
 </style>
   </head>
   <body>
@@ -4302,6 +4402,14 @@ body.app-active .ambient-waves {
             </div>
             <span class="field-error" id="ageError" aria-live="polite"></span>
           </div>
+          <fieldset class="onboarding-field onboarding-busy">
+            <legend class="field-label">How busy do you want your home screen?</legend>
+            <div class="busy-options">
+              <label><input type="radio" name="homeLayout" value="minimal" /><span>Minimal</span></label>
+              <label><input type="radio" name="homeLayout" value="balanced" checked /><span>Balanced</span></label>
+              <label><input type="radio" name="homeLayout" value="everything" /><span>Everything</span></label>
+            </div>
+          </fieldset>
           <button class="onboarding-submit" type="submit">
             <span>Continue to Effixience</span>
             <svg class="icon"><use href="#i-chevron-right"></use></svg>
@@ -4364,6 +4472,9 @@ body.app-active .ambient-waves {
           <button class="nav-item" data-scroll-target="donorPanel" type="button">
             <svg class="icon"><use href="#i-dopamine"></use></svg><span>Dopamine Donor</span><em id="navDonorBalance">0m</em>
           </button>
+          <button class="nav-item" data-scroll-target="intentionPanel" type="button">
+            <svg class="icon"><use href="#i-target"></use></svg><span>Weekly intention</span>
+          </button>
         </nav>
 
         <div class="sidebar-spacer"></div>
@@ -4406,7 +4517,13 @@ body.app-active .ambient-waves {
             <button class="primary-button" id="addTaskButton" type="button"><svg class="icon"><use href="#i-plus"></use></svg><span>Add task</span></button>
           </section>
 
-          <section class="stats-grid" aria-label="Your progress">
+          <section class="home-top-grid">
+            <article class="panel calendar-widget" id="calendarWidget">
+              <div class="panel-heading panel-heading--compact"><div><h2>Calendar</h2><p>Your month at a glance will appear here.</p></div></div>
+            </article>
+          </section>
+
+          <section class="stats-grid" id="statsSection" aria-label="Your progress">
             <article class="stat-card stat-card--tasks">
               <div class="stat-card-head"><span class="stat-label">Open tasks</span><span class="stat-icon"><svg class="icon"><use href="#i-tasks"></use></svg></span></div>
               <div class="stat-number" id="openTaskStat">0</div>
@@ -4517,12 +4634,12 @@ body.app-active .ambient-waves {
           </section>
 
           <section class="bottom-grid">
-            <article class="panel activity-panel">
+            <article class="panel activity-panel" id="activityPanel">
               <div class="panel-heading"><div><h2>Focus activity</h2><p>Only your completed sessions appear here.</p></div><span class="activity-period">This week</span></div>
               <div class="activity-summary"><strong id="weeklyFocusTotal">0m</strong><span id="weeklySessionCount">0 completed sessions</span></div>
               <div class="chart" id="activityChart" aria-label="Weekly focus activity chart"></div>
             </article>
-            <article class="panel intention-panel">
+            <article class="panel intention-panel" id="intentionPanel">
               <div class="intention-top"><span class="section-kicker">WEEKLY INTENTION</span><span class="intention-icon"><svg class="icon"><use href="#i-target"></use></svg></span></div>
               <h2 id="intentionTitle">Choose what<br /><em>matters this week.</em></h2>
               <p id="intentionCopy">Set one clear intention to give your attention a direction.</p>
@@ -4581,6 +4698,12 @@ body.app-active .ambient-waves {
         </div>
 
         <div class="settings-section">
+          <span class="section-kicker">Home screen · Custom</span>
+          <p class="settings-note">Choose what shows on your home screen. The sidebar always lists everything.</p>
+          <div class="home-widget-toggles" id="homeWidgetToggles"></div>
+        </div>
+
+        <div class="settings-section">
           <span class="section-kicker">Local data</span>
           <p class="settings-note">Everything you track is stored only in this browser.</p>
           <div id="settingsLogoutStep">
@@ -4610,6 +4733,22 @@ body.app-active .ambient-waves {
   'use strict';
 
   const STORAGE_KEY = 'effixience_state_v1';
+  // Home screen widgets: [key, label, element id]. The sidebar always lists every feature.
+  const HOME_WIDGETS = [
+    ['calendar', 'Calendar', 'calendarWidget'],
+    ['stats', 'Progress stats', 'statsSection'],
+    ['tasks', 'Tasks', 'tasksPanel'],
+    ['focus', 'Focus timer', 'focusCard'],
+    ['donor', 'Dopamine Donor', 'donorPanel'],
+    ['habits', 'Daily habits', 'habitsPanel'],
+    ['activity', 'Focus activity', 'activityPanel'],
+    ['intention', 'Weekly intention', 'intentionPanel'],
+  ];
+  const HOME_PRESETS = {
+    minimal: ['tasks', 'intention'],
+    balanced: ['calendar', 'tasks', 'intention', 'habits'],
+    everything: HOME_WIDGETS.map(([key]) => key),
+  };
   const MAX_AGE = 120;
   const FOCUS_MINUTES_PER_DOPAMINE_MINUTE = 5;
   const ORIGINAL_TITLE = document.title;
@@ -4705,6 +4844,7 @@ body.app-active .ambient-waves {
     settingsAvatar: $('#settingsAvatar'),
     settingsName: $('#settingsName'),
     settingsAge: $('#settingsAge'),
+    homeWidgetToggles: $('#homeWidgetToggles'),
     settingsLogoutStep: $('#settingsLogoutStep'),
     settingsLogoutConfirm: $('#settingsLogoutConfirm'),
     logoutStart: $('#logoutStart'),
@@ -4780,6 +4920,7 @@ body.app-active .ambient-waves {
         break: null,
       },
       celebrated: [],
+      homeWidgets: [...HOME_PRESETS.balanced],
     };
   }
 
@@ -4907,6 +5048,10 @@ body.app-active .ambient-waves {
       ) {
         fresh.dopamine.break = { startedAt: activeBreak.startedAt, endAt: activeBreak.endAt };
       }
+    }
+
+    if (Array.isArray(raw.homeWidgets)) {
+      fresh.homeWidgets = HOME_WIDGETS.map(([key]) => key).filter((key) => raw.homeWidgets.includes(key));
     }
 
     fresh.celebrated = Array.isArray(raw.celebrated)
@@ -5323,6 +5468,24 @@ body.app-active .ambient-waves {
     const dot = document.createElement('i');
     els.focusStatus.append(dot, document.createTextNode(` ${label}`));
     els.focusStatus.className = `focus-live${modifier ? ` ${modifier}` : ''}`;
+  }
+
+  // Not part of renderAll: a card opened from the sidebar must stay open while it is being used.
+  function renderHomeWidgets() {
+    HOME_WIDGETS.forEach(([key, , id]) => {
+      document.getElementById(id).hidden = !state.homeWidgets.includes(key);
+    });
+    tidyHomeGrids();
+  }
+
+  function tidyHomeGrids() {
+    const sideColumn = $('.side-column');
+    sideColumn.hidden = !Array.from(sideColumn.children).some((child) => !child.hidden);
+    $$('.home-top-grid, .dashboard-grid, .bottom-grid').forEach((grid) => {
+      const visible = Array.from(grid.children).filter((child) => !child.hidden).length;
+      grid.hidden = visible === 0;
+      grid.classList.toggle('is-single', visible === 1);
+    });
   }
 
   function renderAll() {
@@ -6063,12 +6226,15 @@ body.app-active .ambient-waves {
 
   function finishOnboarding(profile) {
     state.profile = profile;
+    const layout = els.onboardingForm.elements.homeLayout.value;
+    state.homeWidgets = [...(HOME_PRESETS[layout] || HOME_PRESETS.balanced)];
     saveState();
     setAppTheme(true);
     els.onboarding.hidden = true;
     els.appShell.removeAttribute('inert');
     els.appShell.removeAttribute('aria-hidden');
     renderAll();
+    renderHomeWidgets();
     showToast('Your space is ready.');
     window.setTimeout(() => els.addTaskButton.focus(), 50);
   }
@@ -6118,6 +6284,15 @@ body.app-active .ambient-waves {
     setText(els.settingsAvatar, profile ? initialsFor(profile.name) : '');
     setText(els.settingsName, profile ? profile.name : '');
     setText(els.settingsAge, profile ? String(profile.age) : '');
+    els.homeWidgetToggles.replaceChildren(...HOME_WIDGETS.map(([key, label]) => {
+      const row = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.value = key;
+      box.checked = state.homeWidgets.includes(key);
+      row.append(box, document.createTextNode(label));
+      return row;
+    }));
   }
 
   function showLogoutStep(step) {
@@ -6368,6 +6543,11 @@ body.app-active .ambient-waves {
       els.logoutStart.focus();
     });
     els.logoutConfirm.addEventListener('click', handleLogout);
+    els.homeWidgetToggles.addEventListener('change', () => {
+      state.homeWidgets = $$('input', els.homeWidgetToggles).filter((box) => box.checked).map((box) => box.value);
+      saveState();
+      renderHomeWidgets();
+    });
 
     els.customMinutes.addEventListener('input', handleCustomMinutesInput);
     els.customMinutes.addEventListener('change', handleCustomMinutesInput);
@@ -6441,6 +6621,10 @@ body.app-active .ambient-waves {
     els.sidebarScrim.addEventListener('click', closeSidebar);
     $$('.nav-item').forEach((item) => item.addEventListener('click', () => {
       const target = document.getElementById(item.dataset.scrollTarget);
+      if (target && target.hidden) {
+        target.hidden = false;
+        tidyHomeGrids();
+      }
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (window.innerWidth <= 900) closeSidebar();
     }));
@@ -6487,6 +6671,7 @@ body.app-active .ambient-waves {
         syncTimerLengthFromState();
         recoverBreak();
         renderAll();
+        renderHomeWidgets();
       }
     });
   }
@@ -6512,6 +6697,7 @@ body.app-active .ambient-waves {
   bindEvents();
   syncTimerLengthFromState();
   renderAll();
+  renderHomeWidgets();
   recoverBreak();
   restoreTimer();
   // Redraw once the local date changes, so "Today's focus" resets at midnight even if the app stays open.
