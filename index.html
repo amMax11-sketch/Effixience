@@ -4469,7 +4469,7 @@ body.app-active .ambient-waves {
                 <div class="timer-sound-row">
                   <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><svg class="icon"><use href="#i-bell"></use></svg><span id="soundToggleLabel">Sound on</span></button>
                 </div>
-                <p class="focus-note"><svg class="icon"><use href="#i-spark"></use></svg> Completed time is added only when a session finishes.</p>
+                <p class="focus-note"><svg class="icon"><use href="#i-spark"></use></svg> Every focused minute counts, even if you stop early.</p>
               </article>
 
               <article class="panel donor-panel" id="donorPanel">
@@ -5331,13 +5331,12 @@ body.app-active .ambient-waves {
     renderSoundToggle();
   }
 
-  function completeSession() {
-    stopTimerInterval();
-    const minutes = Math.round(timer.durationSeconds / 60);
-    const endedAt = Date.now();
+  // Adds focused minutes to the session list and lifetime total. Returns the total before, for milestones.
+  // shortcut: a session running past midnight is dated by the day it ended; split it if per-day accuracy matters.
+  function logFocusMinutes(minutes, endedAt, completed) {
     const date = dateKey(new Date(endedAt));
     const totalMinutesBefore = state.focus.totalMinutes;
-    state.focus.sessions += 1;
+    if (completed) state.focus.sessions += 1;
     state.focus.totalMinutes += minutes;
     state.focus.streak = nextStreak(state.focus.lastSessionDate, state.focus.streak, date);
     state.focus.lastSessionDate = date;
@@ -5348,11 +5347,47 @@ body.app-active .ambient-waves {
       startedAt: timer.startedAt,
       endedAt,
     });
+    return totalMinutesBefore;
+  }
+
+  // Saves the running or paused timer so closing the tab or sleeping the computer does not lose it.
+  function saveTimerState() {
+    state.focus.active = timer.startedAt
+      ? {
+        startedAt: timer.startedAt,
+        durationSeconds: timer.durationSeconds,
+        remainingSeconds: timer.remainingSeconds,
+        endAt: timer.running ? timer.endAt : null,
+      }
+      : null;
+    saveState();
+  }
+
+  function restoreTimer() {
+    const active = state.focus.active;
+    if (!active) return;
+    timer.durationSeconds = active.durationSeconds;
+    timer.remainingSeconds = active.remainingSeconds;
+    timer.startedAt = active.startedAt;
+    timer.running = active.endAt !== null;
+    timer.endAt = active.endAt;
+    if (timer.running) {
+      stopTimerInterval();
+      timer.intervalId = window.setInterval(tickTimer, 250);
+      tickTimer();
+    }
+    renderTimer();
+  }
+
+  function completeSession(endedAt = Date.now()) {
+    stopTimerInterval();
+    const minutes = Math.round(timer.durationSeconds / 60);
+    const totalMinutesBefore = logFocusMinutes(minutes, endedAt, true);
     timer.running = false;
     timer.remainingSeconds = timer.durationSeconds;
     timer.startedAt = null;
     timer.endAt = null;
-    saveState();
+    saveTimerState();
     renderAll();
     showToast(`${formatMinutes(minutes)} added to your focus history.`);
     announceCompletion(`FOCUS COMPLETE - ${minutes} min logged`);
@@ -5383,7 +5418,7 @@ body.app-active .ambient-waves {
     if (!timer.running || !timer.endAt) return;
     timer.remainingSeconds = Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
     if (timer.remainingSeconds <= 0) {
-      completeSession();
+      completeSession(timer.endAt);
     } else {
       renderTimer();
     }
@@ -5395,6 +5430,7 @@ body.app-active .ambient-waves {
       timer.running = false;
       timer.endAt = null;
       stopTimerInterval();
+      saveTimerState();
       renderTimer();
       return;
     }
@@ -5410,6 +5446,7 @@ body.app-active .ambient-waves {
     timer.endAt = Date.now() + timer.remainingSeconds * 1000;
     stopTimerInterval();
     timer.intervalId = window.setInterval(tickTimer, 250);
+    saveTimerState();
     try {
       ensureAudioContext();
     } catch (error) {
@@ -5421,11 +5458,27 @@ body.app-active .ambient-waves {
 
   function resetTimer() {
     stopTimerInterval();
+    // A session stopped early still counts the whole minutes actually focused.
+    const remaining = timer.running ? Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000)) : timer.remainingSeconds;
+    const focusedMinutes = timer.startedAt ? Math.floor((timer.durationSeconds - remaining) / 60) : 0;
+    let totalMinutesBefore = null;
+    if (focusedMinutes >= 1) totalMinutesBefore = logFocusMinutes(focusedMinutes, Date.now(), false);
     timer.running = false;
     timer.remainingSeconds = timer.durationSeconds;
     timer.startedAt = null;
     timer.endAt = null;
-    renderTimer();
+    saveTimerState();
+    if (totalMinutesBefore === null) {
+      renderTimer();
+      return;
+    }
+    renderAll();
+    showToast(`${formatMinutes(focusedMinutes)} added to your focus history.`);
+    try {
+      evaluateFocusMilestones(totalMinutesBefore);
+    } catch (error) {
+      // A celebration must never break the minutes that were just saved.
+    }
   }
 
   function setTimerPreset(button) {
@@ -6453,6 +6506,7 @@ body.app-active .ambient-waves {
   syncTimerLengthFromState();
   renderAll();
   recoverBreak();
+  restoreTimer();
 
   if (state.profile) {
     setAppTheme(true);
