@@ -34,6 +34,8 @@ Only one key: **`effixience_state_v1`** — a JSON object. Loaded by `loadState(
 | `soundOn` | Boolean. |
 | `dopamine` | `{ spentSeconds, break: { startedAt, endAt } \| null }`. Earned = `floor(focus.totalMinutes / 5)` minutes. |
 | `celebrated[]` | Keys of milestones already celebrated (last 200). |
+| `homeWidgets[]` | Home cards to show: `calendar`, `stats`, `tasks`, `focus`, `donor`, `habits`, `activity`, `intention`. Missing → Balanced (`calendar`, `tasks`, `intention`, `habits`). |
+| `focus.active` | The running or paused timer: `{ startedAt, durationSeconds, remainingSeconds, endAt }` (`endAt` is `null` when paused), or `null`. |
 
 Notes on the current timer: it runs from an `endAt` timestamp, but the running timer is not saved (closing the tab loses it), and "Reset" throws away minutes already focused. Only full sessions are logged.
 
