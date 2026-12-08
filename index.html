@@ -4304,6 +4304,58 @@ body.app-active .ambient-waves {
   color-scheme: dark;
 }
 
+.notification-button {
+  position: relative;
+}
+
+.bell-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  color: var(--app-bg, #0b0b10);
+  border-radius: 9px;
+  background: var(--app-neon-pink, #ff3ea5);
+  font-family: var(--app-mono, monospace);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+.reminder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reminder-item {
+  display: flex;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 0.78rem;
+  border-bottom: 1px solid rgba(174, 187, 184, 0.2);
+}
+
+.reminder-item.is-shown {
+  opacity: 0.6;
+}
+
+.reminder-when {
+  flex: 0 0 52px;
+  font-weight: 700;
+}
+
+.reminder-empty {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
 .deadline-hint {
   margin: 8px 0 0;
   color: var(--muted-2);
@@ -4671,8 +4723,8 @@ body.app-active .ambient-waves {
           <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong>Today</strong></div>
           <div class="topbar-actions">
             <div class="topbar-date" id="topbarDate"></div>
-            <button class="round-button notification-button" type="button" data-toast="No new notifications" aria-label="Notifications">
-              <svg class="icon"><use href="#i-bell"></use></svg>
+            <button class="round-button notification-button" id="bellButton" type="button" aria-label="Reminders">
+              <svg class="icon"><use href="#i-bell"></use></svg><span class="bell-badge" id="bellBadge" aria-hidden="true" hidden></span>
             </button>
             <button class="top-avatar" id="topAvatar" type="button" aria-label="Open profile"></button>
           </div>
@@ -4875,6 +4927,15 @@ body.app-active .ambient-waves {
       </section>
     </div>
 
+    <div class="modal-backdrop" id="remindersModal" hidden>
+      <section class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="remindersModalTitle">
+        <div class="modal-header"><div><span class="section-kicker">STAY AHEAD</span><h2 id="remindersModalTitle">Reminders</h2></div><button class="close-button" data-close-modal="remindersModal" type="button" aria-label="Close"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+        <ul class="reminder-list" id="reminderList"></ul>
+        <p class="reminder-empty" id="reminderEmpty">No upcoming reminders. Add a task with a deadline to get some.</p>
+        <p class="deadline-hint">Reminders only appear while Effixience is open in a browser tab, or installed as an app.</p>
+      </section>
+    </div>
+
     <div class="modal-backdrop" id="settingsModal" hidden>
       <section class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
         <div class="modal-header"><div><span class="section-kicker">YOUR SPACE</span><h2 id="settingsModalTitle">Settings</h2></div><button class="close-button" data-close-modal="settingsModal" type="button" aria-label="Close"><svg class="icon"><use href="#i-close"></use></svg></button></div>
@@ -5026,6 +5087,10 @@ body.app-active .ambient-waves {
     taskNote: $('#taskNote'),
     taskDeadline: $('#taskDeadline'),
     taskHasDeadline: $('#taskHasDeadline'),
+    bellButton: $('#bellButton'),
+    bellBadge: $('#bellBadge'),
+    reminderList: $('#reminderList'),
+    reminderEmpty: $('#reminderEmpty'),
     taskDeadlineRow: $('#taskDeadlineRow'),
     taskDeadlineError: $('#taskDeadlineError'),
     habitModal: $('#habitModal'),
@@ -5118,6 +5183,7 @@ body.app-active .ambient-waves {
       },
       celebrated: [],
       homeWidgets: [...HOME_PRESETS.balanced],
+      reminders: { shown: [], unseen: 0 },
     };
   }
 
@@ -5246,6 +5312,13 @@ body.app-active .ambient-waves {
       ) {
         fresh.dopamine.break = { startedAt: activeBreak.startedAt, endAt: activeBreak.endAt };
       }
+    }
+
+    if (raw.reminders && typeof raw.reminders === 'object') {
+      fresh.reminders.shown = Array.isArray(raw.reminders.shown)
+        ? raw.reminders.shown.filter((key) => typeof key === 'string').slice(-500)
+        : [];
+      fresh.reminders.unseen = Number.isInteger(raw.reminders.unseen) && raw.reminders.unseen > 0 ? raw.reminders.unseen : 0;
     }
 
     if (Array.isArray(raw.homeWidgets)) {
@@ -5709,6 +5782,84 @@ body.app-active .ambient-waves {
     });
   }
 
+  // Reminders: each open task with a deadline gets one reminder ahead of time (by priority) and one on the day.
+  const REMINDER_LEAD_DAYS = { High: 5, Medium: 3, Low: 1 };
+
+  function listReminders() {
+    return state.tasks
+      .filter((task) => task.deadline && !task.completed)
+      .flatMap((task) => {
+        const early = parseDateKey(task.deadline);
+        early.setDate(early.getDate() - REMINDER_LEAD_DAYS[task.priority]);
+        return [
+          { key: `${task.id}:early:${task.deadline}`, date: dateKey(early), task },
+          { key: `${task.id}:due:${task.deadline}`, date: task.deadline, task },
+        ];
+      })
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  function reminderText(task) {
+    const days = Math.round((startOfDay(parseDateKey(task.deadline)) - startOfDay()) / (24 * 60 * 60 * 1000));
+    if (days <= 0) return `"${task.title}" is due today.`;
+    if (days === 1) return `"${task.title}" is due tomorrow.`;
+    return `"${task.title}" is due in ${days} days.`;
+  }
+
+  // Fires reminders whose day has come. Each key is saved once shown, so no reminder ever shows twice.
+  function checkReminders() {
+    if (!state.profile) return;
+    const today = dateKey();
+    const due = listReminders().filter(
+      (reminder) => reminder.date <= today && reminder.task.deadline >= today && !state.reminders.shown.includes(reminder.key),
+    );
+    if (!due.length) return;
+    // A task can have both reminders due at once (e.g. the app was closed for days); show it only once.
+    const tasks = [...new Set(due.map((reminder) => reminder.task))];
+    state.reminders.shown = [...state.reminders.shown, ...due.map((reminder) => reminder.key)].slice(-500);
+    state.reminders.unseen += tasks.length;
+    saveState();
+    let notified = false;
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        tasks.forEach((task) => new Notification('Effixience reminder', { body: reminderText(task), tag: `effixience-${task.id}` }));
+        notified = true;
+      }
+    } catch (error) {
+      // Some mobile browsers only allow notifications from an installed app; the banner below covers that.
+    }
+    if (!notified) showPersistentAlert(tasks.map(reminderText).join(' '));
+    renderReminderBadge();
+  }
+
+  function renderReminderBadge() {
+    const unseen = state.reminders.unseen;
+    els.bellBadge.hidden = unseen === 0;
+    setText(els.bellBadge, unseen > 9 ? '9+' : String(unseen));
+    els.bellButton.setAttribute('aria-label', unseen ? `Reminders, ${unseen} new` : 'Reminders');
+  }
+
+  function openReminders() {
+    const today = dateKey();
+    const upcoming = listReminders().filter((reminder) => reminder.task.deadline >= today);
+    els.reminderList.replaceChildren(...upcoming.map((reminder) => {
+      const item = document.createElement('li');
+      item.className = `reminder-item${reminder.date <= today ? ' is-shown' : ''}`;
+      const when = document.createElement('span');
+      when.className = 'reminder-when';
+      when.textContent = reminder.date === today ? 'Today' : formatDate(parseDateKey(reminder.date), { month: 'short', day: 'numeric' });
+      const what = document.createElement('span');
+      what.textContent = `${reminder.task.title}, due ${formatDate(parseDateKey(reminder.task.deadline), { weekday: 'short', month: 'short', day: 'numeric' })}`;
+      item.append(when, what);
+      return item;
+    }));
+    els.reminderEmpty.hidden = upcoming.length > 0;
+    state.reminders.unseen = 0;
+    saveState();
+    renderReminderBadge();
+    openModal('remindersModal', els.bellButton);
+  }
+
   let deadlinePickDate = null;
 
   function openDeadlinePicker(key, trigger) {
@@ -5740,6 +5891,7 @@ body.app-active .ambient-waves {
     renderAll();
     closeModal('deadlineModal');
     showToast(`Deadline set for ${formatDate(parseDateKey(deadlinePickDate), { month: 'short', day: 'numeric' })}.`);
+    checkReminders();
   }
 
   function renderCalendars() {
@@ -5836,6 +5988,7 @@ body.app-active .ambient-waves {
     renderDonor();
     renderSoundToggle();
     renderCalendars();
+    renderReminderBadge();
   }
 
   // Adds focused minutes to the session list and lifetime total. Returns the total before, for milestones.
@@ -6737,6 +6890,7 @@ body.app-active .ambient-waves {
     closeModal('taskModal');
     clearTaskForm();
     showToast('Task added.');
+    checkReminders();
   }
 
   function handleHabitSubmit(event) {
@@ -6894,6 +7048,7 @@ body.app-active .ambient-waves {
       $('#calendarPanel').hidden = true;
     });
     $('#deadlineForm').addEventListener('submit', handleDeadlineSubmit);
+    els.bellButton.addEventListener('click', openReminders);
     $('#deadlineNewTask').addEventListener('click', () => {
       closeModal('deadlineModal');
       clearTaskForm();
@@ -7066,8 +7221,10 @@ body.app-active .ambient-waves {
   recoverBreak();
   restoreTimer();
   // Redraw once the local date changes, so "Today's focus" resets at midnight even if the app stays open.
+  checkReminders();
   let renderedDay = dateKey();
   window.setInterval(() => {
+    checkReminders();
     if (dateKey() === renderedDay) return;
     renderedDay = dateKey();
     renderAll();

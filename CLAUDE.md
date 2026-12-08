@@ -34,6 +34,7 @@ Only one key: **`effixience_state_v1`** — a JSON object. Loaded by `loadState(
 | `soundOn` | Boolean. |
 | `dopamine` | `{ spentSeconds, break: { startedAt, endAt } \| null }`. Earned = `floor(focus.totalMinutes / 5)` minutes. |
 | `celebrated[]` | Keys of milestones already celebrated (last 200). |
+| `reminders` | `{ shown: [keys], unseen }`. A key is `taskId:early:deadline` or `taskId:due:deadline`; once saved it never fires again (last 500 kept). `unseen` is the bell badge count. |
 | `homeWidgets[]` | Home cards to show: `calendar`, `stats`, `tasks`, `focus`, `donor`, `habits`, `activity`, `intention`. Missing → Balanced (`calendar`, `tasks`, `intention`, `habits`). |
 | `focus.active` | The running or paused timer: `{ startedAt, durationSeconds, remainingSeconds, endAt }` (`endAt` is `null` when paused), or `null`. |
 
