@@ -4418,7 +4418,7 @@ body.app-active .ambient-waves {
               <div class="stat-foot"><span id="completedTaskFoot">No completed tasks yet</span></div>
             </article>
             <article class="stat-card stat-card--focus">
-              <div class="stat-card-head"><span class="stat-label">Focus time</span><span class="stat-icon"><svg class="icon"><use href="#i-focus"></use></svg></span></div>
+              <div class="stat-card-head"><span class="stat-label">Today's focus</span><span class="stat-icon"><svg class="icon"><use href="#i-focus"></use></svg></span></div>
               <div class="stat-number" id="focusStat">0<span>m</span></div>
               <div class="stat-foot"><span id="focusStatFoot">0 sessions completed</span></div>
             </article>
@@ -4469,6 +4469,7 @@ body.app-active .ambient-waves {
                 <div class="timer-sound-row">
                   <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><svg class="icon"><use href="#i-bell"></use></svg><span id="soundToggleLabel">Sound on</span></button>
                 </div>
+                <p class="focus-note"><svg class="icon"><use href="#i-focus"></use></svg> Total focus time: <strong id="focusTotal">0m</strong></p>
                 <p class="focus-note"><svg class="icon"><use href="#i-spark"></use></svg> Every focused minute counts, even if you stop early.</p>
               </article>
 
@@ -4653,6 +4654,7 @@ body.app-active .ambient-waves {
     completedTaskFoot: $('#completedTaskFoot'),
     focusStat: $('#focusStat'),
     focusStatFoot: $('#focusStatFoot'),
+    focusTotal: $('#focusTotal'),
     streakStat: $('#streakStat'),
     taskSummary: $('#taskSummary'),
     allCount: $('#allCount'),
@@ -5063,7 +5065,12 @@ body.app-active .ambient-waves {
     setText(els.openTaskFoot, openTasks ? `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} still open` : 'Nothing open yet');
     setNumber(els.completedStat, completedTasks);
     setText(els.completedTaskFoot, completedTasks ? `${completedTasks} ${completedTasks === 1 ? 'task' : 'tasks'} completed` : 'No completed tasks yet');
-    setNumber(els.focusStat, formatMinutes(state.focus.totalMinutes));
+    const today = dateKey();
+    const todayMinutes = state.focus.history
+      .filter((entry) => entry.date === today)
+      .reduce((sum, entry) => sum + entry.minutes, 0);
+    setNumber(els.focusStat, formatMinutes(todayMinutes));
+    setText(els.focusTotal, formatMinutes(state.focus.totalMinutes));
     setText(els.focusStatFoot, `${state.focus.sessions} ${state.focus.sessions === 1 ? 'session' : 'sessions'} completed`);
     const yesterday = startOfDay();
     yesterday.setDate(yesterday.getDate() - 1);
@@ -5246,7 +5253,7 @@ body.app-active .ambient-waves {
       return date >= weekStart && date < weekEnd;
     }).length;
     setText(els.weeklyFocusTotal, formatMinutes(total));
-    setText(els.weeklySessionCount, `${count} completed ${count === 1 ? 'session' : 'sessions'}`);
+    setText(els.weeklySessionCount, `${count} focus ${count === 1 ? 'session' : 'sessions'}`);
 
     const max = Math.max(...values, 0);
     els.activityChart.replaceChildren();
