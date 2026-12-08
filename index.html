@@ -4364,6 +4364,9 @@ body.app-active .ambient-waves {
           <button class="nav-item" data-scroll-target="donorPanel" type="button">
             <svg class="icon"><use href="#i-dopamine"></use></svg><span>Dopamine Donor</span><em id="navDonorBalance">0m</em>
           </button>
+          <button class="nav-item" data-scroll-target="intentionPanel" type="button">
+            <svg class="icon"><use href="#i-target"></use></svg><span>Weekly intention</span>
+          </button>
         </nav>
 
         <div class="sidebar-spacer"></div>
@@ -4406,7 +4409,7 @@ body.app-active .ambient-waves {
             <button class="primary-button" id="addTaskButton" type="button"><svg class="icon"><use href="#i-plus"></use></svg><span>Add task</span></button>
           </section>
 
-          <section class="stats-grid" aria-label="Your progress">
+          <section class="stats-grid" id="statsSection" aria-label="Your progress">
             <article class="stat-card stat-card--tasks">
               <div class="stat-card-head"><span class="stat-label">Open tasks</span><span class="stat-icon"><svg class="icon"><use href="#i-tasks"></use></svg></span></div>
               <div class="stat-number" id="openTaskStat">0</div>
@@ -4517,12 +4520,12 @@ body.app-active .ambient-waves {
           </section>
 
           <section class="bottom-grid">
-            <article class="panel activity-panel">
+            <article class="panel activity-panel" id="activityPanel">
               <div class="panel-heading"><div><h2>Focus activity</h2><p>Only your completed sessions appear here.</p></div><span class="activity-period">This week</span></div>
               <div class="activity-summary"><strong id="weeklyFocusTotal">0m</strong><span id="weeklySessionCount">0 completed sessions</span></div>
               <div class="chart" id="activityChart" aria-label="Weekly focus activity chart"></div>
             </article>
-            <article class="panel intention-panel">
+            <article class="panel intention-panel" id="intentionPanel">
               <div class="intention-top"><span class="section-kicker">WEEKLY INTENTION</span><span class="intention-icon"><svg class="icon"><use href="#i-target"></use></svg></span></div>
               <h2 id="intentionTitle">Choose what<br /><em>matters this week.</em></h2>
               <p id="intentionCopy">Set one clear intention to give your attention a direction.</p>
