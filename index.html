@@ -6514,6 +6514,13 @@ body.app-active .ambient-waves {
   renderAll();
   recoverBreak();
   restoreTimer();
+  // Redraw once the local date changes, so "Today's focus" resets at midnight even if the app stays open.
+  let renderedDay = dateKey();
+  window.setInterval(() => {
+    if (dateKey() === renderedDay) return;
+    renderedDay = dateKey();
+    renderAll();
+  }, 30 * 1000);
 
   if (state.profile) {
     setAppTheme(true);
