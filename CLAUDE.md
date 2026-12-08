@@ -42,7 +42,7 @@ Notes on the timer: it runs from an `endAt` timestamp and is saved in `focus.act
 
 ## Rules (always follow)
 
-1. Never touch `main`. Work from `rebuild`. Each phase gets its own branch `phase-N-name` made from `rebuild`, with a pull request into `rebuild`. The owner merges.
+1. `main` is the only lasting branch, and it is the live site (merging there goes live). Never commit to `main` directly. Each phase gets one short-lived branch `phase-N-name` made from `main`, with a pull request into `main`. The owner merges (or tells Claude to). Delete the phase branch once it is merged. The original v1 is kept as the tag `v1-original`.
 2. Small steps; commit after every working step with a clear message.
 3. Edit surgically. No whole-file rewrites, no renaming, no touching unrelated code. Ask before deleting anything or adding any outside library.
 4. Existing users' saved data must not be lost. If the storage format changes, convert the old format (in `normalizeState`).
