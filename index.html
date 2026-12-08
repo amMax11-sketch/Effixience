@@ -4304,6 +4304,13 @@ body.app-active .ambient-waves {
   color-scheme: dark;
 }
 
+.deadline-hint {
+  margin: 8px 0 0;
+  color: var(--muted-2);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
 /* Calendar (Phase 3): month grid with deadline "threads" drawn over it in one SVG. */
 .calendar-page {
   margin-bottom: 16px;
@@ -4832,8 +4839,14 @@ body.app-active .ambient-waves {
           <input id="taskTitle" name="title" type="text" placeholder="Enter a task" autocomplete="off" required maxlength="100" />
           <span class="field-error" id="taskTitleError" aria-live="polite"></span>
           <div class="form-grid"><div><label class="field-label" for="taskDue">When</label><select id="taskDue" name="due"><option value="Today">Today</option><option value="Tomorrow">Tomorrow</option><option value="This week">This week</option><option value="Later">Later</option></select></div><div><label class="field-label" for="taskPriority">Priority</label><select id="taskPriority" name="priority"><option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option></select></div></div>
-          <label class="field-label" for="taskDeadline">Deadline <span>(optional)</span></label>
-          <input id="taskDeadline" name="deadline" type="date" />
+          <label class="field-label" for="taskHasDeadline">Is there a deadline?</label>
+          <select id="taskHasDeadline" name="hasDeadline"><option value="no">No</option><option value="yes">Yes</option></select>
+          <div id="taskDeadlineRow" hidden>
+            <label class="field-label" for="taskDeadline">Deadline date</label>
+            <input id="taskDeadline" name="deadline" type="date" aria-describedby="taskDeadlineError" />
+            <span class="field-error" id="taskDeadlineError" aria-live="polite"></span>
+            <p class="deadline-hint">You'll get a reminder 5 days before (High), 3 days (Medium) or 1 day (Low), and again on the day.</p>
+          </div>
           <label class="field-label" for="taskNote">A little context <span>(optional)</span></label>
           <textarea id="taskNote" name="note" rows="3" placeholder="Add a note" maxlength="240"></textarea>
           <div class="modal-actions"><button class="secondary-button" data-close-modal="taskModal" type="button">Not now</button><button class="primary-button" type="submit"><svg class="icon"><use href="#i-plus"></use></svg> Add task</button></div>
@@ -5012,6 +5025,9 @@ body.app-active .ambient-waves {
     taskPriority: $('#taskPriority'),
     taskNote: $('#taskNote'),
     taskDeadline: $('#taskDeadline'),
+    taskHasDeadline: $('#taskHasDeadline'),
+    taskDeadlineRow: $('#taskDeadlineRow'),
+    taskDeadlineError: $('#taskDeadlineError'),
     habitModal: $('#habitModal'),
     habitForm: $('#habitForm'),
     habitName: $('#habitName'),
@@ -5719,6 +5735,7 @@ body.app-active .ambient-waves {
     const task = state.tasks.find((candidate) => candidate.id === $('#deadlineTask').value);
     if (!task || !deadlinePickDate) return;
     task.deadline = deadlinePickDate;
+    requestNotificationPermission();
     saveState();
     renderAll();
     closeModal('deadlineModal');
@@ -6668,6 +6685,8 @@ body.app-active .ambient-waves {
   function clearTaskForm() {
     els.taskForm.reset();
     clearFieldError(els.taskTitle, els.taskTitleError);
+    clearFieldError(els.taskDeadline, els.taskDeadlineError);
+    els.taskDeadlineRow.hidden = true;
   }
 
   function clearHabitForm() {
@@ -6689,6 +6708,13 @@ body.app-active .ambient-waves {
       els.taskTitle.focus();
       return;
     }
+    const hasDeadline = els.taskHasDeadline.value === 'yes';
+    if (hasDeadline && !isValidDateKey(els.taskDeadline.value)) {
+      setError(els.taskDeadline, els.taskDeadlineError, 'Please pick a date.');
+      els.taskDeadline.focus();
+      return;
+    }
+    if (hasDeadline) requestNotificationPermission();
     state.tasks.push({
       id: createId(),
       title,
@@ -6698,7 +6724,7 @@ body.app-active .ambient-waves {
       createdAt: Date.now(),
       completed: false,
       completedAt: null,
-      deadline: isValidDateKey(els.taskDeadline.value) ? els.taskDeadline.value : null,
+      deadline: hasDeadline ? els.taskDeadline.value : null,
     });
     activeFilter = 'all';
     $$('.filter-tab').forEach((tab) => {
@@ -6871,9 +6897,16 @@ body.app-active .ambient-waves {
     $('#deadlineNewTask').addEventListener('click', () => {
       closeModal('deadlineModal');
       clearTaskForm();
+      els.taskHasDeadline.value = 'yes';
+      els.taskDeadlineRow.hidden = false;
       els.taskDeadline.value = deadlinePickDate;
       openModal('taskModal');
     });
+    els.taskHasDeadline.addEventListener('change', () => {
+      els.taskDeadlineRow.hidden = els.taskHasDeadline.value !== 'yes';
+      clearFieldError(els.taskDeadline, els.taskDeadlineError);
+    });
+    els.taskDeadline.addEventListener('input', () => clearFieldError(els.taskDeadline, els.taskDeadlineError));
     els.homeWidgetToggles.addEventListener('change', () => {
       state.homeWidgets = $$('input', els.homeWidgetToggles).filter((box) => box.checked).map((box) => box.value);
       saveState();
