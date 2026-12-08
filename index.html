@@ -4768,6 +4768,7 @@ body.app-active .ambient-waves {
         streak: 0,
         lastSessionDate: null,
         history: [],
+        active: null,
       },
       intention: null,
       timerMinutes: 25,
@@ -4850,6 +4851,33 @@ body.app-active .ambient-waves {
             startedAt: Number.isFinite(entry.startedAt) ? entry.startedAt : null,
             endedAt: Number.isFinite(entry.endedAt) ? entry.endedAt : null,
           }));
+      }
+      // Old saves may hold minutes in totalMinutes that never made it into history; keep them as one entry.
+      const historyMinutes = fresh.focus.history.reduce((sum, entry) => sum + entry.minutes, 0);
+      if (fresh.focus.totalMinutes > historyMinutes) {
+        fresh.focus.history.unshift({
+          id: createId(),
+          date: fresh.focus.lastSessionDate || dateKey(),
+          minutes: fresh.focus.totalMinutes - historyMinutes,
+          startedAt: null,
+          endedAt: null,
+        });
+      }
+      fresh.focus.totalMinutes = Math.max(fresh.focus.totalMinutes, historyMinutes);
+      const active = raw.focus.active;
+      if (
+        active &&
+        Number.isFinite(active.startedAt) &&
+        Number.isFinite(active.durationSeconds) && active.durationSeconds > 0 &&
+        Number.isFinite(active.remainingSeconds) && active.remainingSeconds >= 0 &&
+        (active.endAt === null || Number.isFinite(active.endAt))
+      ) {
+        fresh.focus.active = {
+          startedAt: active.startedAt,
+          durationSeconds: active.durationSeconds,
+          remainingSeconds: Math.min(active.remainingSeconds, active.durationSeconds),
+          endAt: active.endAt,
+        };
       }
     }
 
