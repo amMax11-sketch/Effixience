@@ -5771,8 +5771,28 @@ body.app-active .ambient-waves {
     floatBox.remove();
   }
 
-  function openFloatTimer() {
+  async function openFloatTimer() {
     if (scoreboard.isConnected) return;
+    if ('documentPictureInPicture' in window) {
+      try {
+        floatWindow = await window.documentPictureInPicture.requestWindow({ width: 380, height: 82 });
+        const style = floatWindow.document.createElement('style');
+        style.textContent = `${SCOREBOARD_CSS} body { margin: 0; background: #050308; } .score-board { min-height: 100vh; box-sizing: border-box; border-radius: 0; }`;
+        floatWindow.document.head.append(style);
+        floatWindow.document.title = 'Effixience focus';
+        floatWindow.document.body.append(scoreboard);
+        // Closing the window from its own title bar also puts the scoreboard away.
+        floatWindow.addEventListener('pagehide', () => {
+          floatWindow = null;
+          scoreboard.remove();
+        });
+        renderScoreboard();
+        return;
+      } catch (error) {
+        floatWindow = null;
+        // Blocked or unsupported here: fall back to the in-page box below.
+      }
+    }
     floatBox.append(scoreboard);
     document.body.append(floatBox);
     renderScoreboard();
