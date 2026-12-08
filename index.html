@@ -4815,6 +4815,7 @@ body.app-active .ambient-waves {
                 <span class="field-error timer-custom-error" id="customMinutesError" aria-live="polite"></span>
                 <div class="timer-sound-row">
                   <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true"><svg class="icon"><use href="#i-bell"></use></svg><span id="soundToggleLabel">Sound on</span></button>
+                  <button class="sound-toggle" id="floatTimerButton" type="button"><svg class="icon"><use href="#i-focus"></use></svg><span>Float timer</span></button>
                 </div>
                 <p class="focus-note"><svg class="icon"><use href="#i-focus"></use></svg> Total focus time: <strong id="focusTotal">0m</strong></p>
                 <p class="focus-note"><svg class="icon"><use href="#i-spark"></use></svg> Every focused minute counts, even if you stop early.</p>
@@ -5481,11 +5482,7 @@ body.app-active .ambient-waves {
     setText(els.openTaskFoot, openTasks ? `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} still open` : 'Nothing open yet');
     setNumber(els.completedStat, completedTasks);
     setText(els.completedTaskFoot, completedTasks ? `${completedTasks} ${completedTasks === 1 ? 'task' : 'tasks'} completed` : 'No completed tasks yet');
-    const today = dateKey();
-    const todayMinutes = state.focus.history
-      .filter((entry) => entry.date === today)
-      .reduce((sum, entry) => sum + entry.minutes, 0);
-    setNumber(els.focusStat, formatMinutes(todayMinutes));
+    setNumber(els.focusStat, formatMinutes(todayFocusMinutes()));
     setText(els.focusTotal, formatMinutes(state.focus.totalMinutes));
     setText(els.focusStatFoot, `${state.focus.sessions} ${state.focus.sessions === 1 ? 'session' : 'sessions'} completed`);
     const yesterday = startOfDay();
@@ -5722,7 +5719,67 @@ body.app-active .ambient-waves {
     }
   }
 
+  function todayFocusMinutes() {
+    const today = dateKey();
+    return state.focus.history
+      .filter((entry) => entry.date === today)
+      .reduce((sum, entry) => sum + entry.minutes, 0);
+  }
+
+  // Floating timer: one scoreboard element, shown in an always-on-top Picture-in-Picture window where the
+  // browser supports it, otherwise in a small draggable box on the page. Its CSS is a string so the
+  // separate Picture-in-Picture window can get the same styles.
+  const SCOREBOARD_CSS = `
+    .score-board { display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: #f8f5ff;
+      background: #050308; border: 1px solid rgba(255, 42, 138, 0.42); border-radius: 10px;
+      box-shadow: 0 0 18px rgba(255, 42, 138, 0.35); font-family: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+      user-select: none; }
+    .score-label { padding: 4px 7px; color: #050308; background: #ff2a8a; border-radius: 5px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; }
+    .score-time { min-width: 4.2ch; color: #ff2a8a; font-size: 1.9rem; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 0 12px rgba(255, 42, 138, 0.6); }
+    .score-side { display: flex; flex: 1; flex-direction: column; gap: 3px; color: #c9bdd4; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+    .score-board button { color: #f8f5ff; background: transparent; border: 1px solid rgba(255, 42, 138, 0.42); border-radius: 6px; font: inherit; font-size: 0.7rem; cursor: pointer; }
+    .score-toggle { padding: 6px 9px; }
+    .score-close { width: 26px; height: 26px; }
+    .score-board button:hover { background: rgba(255, 42, 138, 0.18); }
+    .score-board button:focus-visible { outline: 2px solid #ff2a8a; outline-offset: 2px; }
+    .float-timer { position: fixed; right: 20px; bottom: 20px; z-index: 900; cursor: grab; touch-action: none; }
+    .float-timer.is-dragging { cursor: grabbing; }
+  `;
+  const scoreboard = document.createElement('div');
+  scoreboard.className = 'score-board';
+  scoreboard.innerHTML = `
+    <span class="score-label">FOCUS</span>
+    <strong class="score-time" role="timer">25:00</strong>
+    <span class="score-side"><span class="score-status">Ready</span><span class="score-today">Today 0m</span></span>
+    <button class="score-toggle" type="button">Start</button>
+    <button class="score-close" type="button" aria-label="Close floating timer">✕</button>`;
+  const floatBox = document.createElement('div');
+  floatBox.className = 'float-timer';
+  let floatWindow = null;
+
+  function renderScoreboard() {
+    if (!scoreboard.isConnected) return;
+    const paused = !timer.running && timer.startedAt && timer.remainingSeconds < timer.durationSeconds;
+    setText($('.score-time', scoreboard), formatTimer(timer.remainingSeconds));
+    setText($('.score-status', scoreboard), timer.running ? 'Running' : paused ? 'Paused' : 'Ready');
+    setText($('.score-today', scoreboard), `Today ${formatMinutes(todayFocusMinutes())}`);
+    setText($('.score-toggle', scoreboard), timer.running ? 'Pause' : paused ? 'Resume' : 'Start');
+  }
+
+  function closeFloatTimer() {
+    if (floatWindow) floatWindow.close();
+    floatBox.remove();
+  }
+
+  function openFloatTimer() {
+    if (scoreboard.isConnected) return;
+    floatBox.append(scoreboard);
+    document.body.append(floatBox);
+    renderScoreboard();
+  }
+
   function renderTimer() {
+    renderScoreboard();
     setText(els.timerDisplay, formatTimer(timer.remainingSeconds));
     const progress = timer.durationSeconds ? 1 - timer.remainingSeconds / timer.durationSeconds : 0;
     const degrees = Math.max(0, Math.min(360, progress * 360));
@@ -7049,6 +7106,35 @@ body.app-active .ambient-waves {
     });
     $('#deadlineForm').addEventListener('submit', handleDeadlineSubmit);
     els.bellButton.addEventListener('click', openReminders);
+    $('#floatTimerButton').addEventListener('click', openFloatTimer);
+    $('.score-toggle', scoreboard).addEventListener('click', startOrPauseTimer);
+    $('.score-close', scoreboard).addEventListener('click', closeFloatTimer);
+    // Drag the in-page box by any part except its buttons; it is kept inside the window.
+    floatBox.addEventListener('pointerdown', (event) => {
+      if (event.target.closest('button')) return;
+      const box = floatBox.getBoundingClientRect();
+      const offsetX = event.clientX - box.left;
+      const offsetY = event.clientY - box.top;
+      floatBox.setPointerCapture(event.pointerId);
+      floatBox.classList.add('is-dragging');
+      const move = (moveEvent) => {
+        const left = Math.min(Math.max(0, moveEvent.clientX - offsetX), window.innerWidth - box.width);
+        const top = Math.min(Math.max(0, moveEvent.clientY - offsetY), window.innerHeight - box.height);
+        floatBox.style.left = `${left}px`;
+        floatBox.style.top = `${top}px`;
+        floatBox.style.right = 'auto';
+        floatBox.style.bottom = 'auto';
+      };
+      const stop = () => {
+        floatBox.classList.remove('is-dragging');
+        floatBox.removeEventListener('pointermove', move);
+        floatBox.removeEventListener('pointerup', stop);
+        floatBox.removeEventListener('pointercancel', stop);
+      };
+      floatBox.addEventListener('pointermove', move);
+      floatBox.addEventListener('pointerup', stop);
+      floatBox.addEventListener('pointercancel', stop);
+    });
     $('#deadlineNewTask').addEventListener('click', () => {
       closeModal('deadlineModal');
       clearTaskForm();
@@ -7214,6 +7300,9 @@ body.app-active .ambient-waves {
   }
 
   $$('[data-calendar]').forEach(buildCalendar);
+  const scoreboardStyle = document.createElement('style');
+  scoreboardStyle.textContent = SCOREBOARD_CSS;
+  document.head.append(scoreboardStyle);
   bindEvents();
   syncTimerLengthFromState();
   renderAll();
