@@ -4300,6 +4300,167 @@ body.app-active .ambient-waves {
   accent-color: #43e2d0;
 }
 
+#taskDeadline {
+  color-scheme: dark;
+}
+
+/* Calendar (Phase 3): month grid with deadline "threads" drawn over it in one SVG. */
+.calendar-page {
+  margin-bottom: 16px;
+}
+
+.calendar-panel {
+  padding: 25px 25px 21px;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cal-title {
+  flex: 1;
+  color: var(--app-text);
+  font-family: var(--app-mono);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.cal-nav {
+  width: 30px;
+  height: 30px;
+  color: var(--app-neon-pink);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: transparent;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cal-nav:hover {
+  border-color: var(--app-border-pink);
+  background: var(--app-hover-bg);
+}
+
+.cal-weekdays,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cal-weekdays span {
+  padding-bottom: 6px;
+  color: var(--app-text-muted);
+  font-family: var(--app-mono);
+  font-size: 0.62rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.cal-body {
+  position: relative;
+}
+
+.cal-grid {
+  grid-auto-rows: 64px;
+}
+
+.cal-day {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 6px 8px;
+  color: var(--app-text);
+  border: 1px solid var(--app-border-soft);
+  background: transparent;
+  font-family: var(--app-mono);
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.cal-day:hover {
+  background: var(--app-hover-bg);
+}
+
+.cal-day.is-outside {
+  color: var(--app-text-muted);
+  opacity: 0.5;
+}
+
+.cal-day.is-today {
+  color: var(--app-neon-pink);
+  border-color: var(--app-border-pink);
+  font-weight: 700;
+}
+
+.cal-day.has-deadline::before {
+  width: 6px;
+  height: 6px;
+  margin: 4px auto 0 0;
+  border-radius: 50%;
+  background: var(--app-neon-pink);
+  content: "";
+}
+
+.cal-threads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cal-thread {
+  fill: none;
+  stroke: var(--app-neon-purple);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cal-thread.high {
+  stroke: var(--app-neon-pink);
+}
+
+.cal-thread.low {
+  stroke: var(--app-text-muted);
+}
+
+.cal-thread.is-leaving {
+  animation: cal-thread-out 700ms ease forwards;
+}
+
+@keyframes cal-thread-out {
+  to {
+    opacity: 0;
+    stroke-width: 0;
+  }
+}
+
+.calendar--compact .cal-grid {
+  grid-auto-rows: 34px;
+}
+
+.calendar--compact .cal-day {
+  padding: 3px 5px;
+  font-size: 0.66rem;
+}
+
+.calendar--compact .cal-day.has-deadline::before {
+  width: 4px;
+  height: 4px;
+  margin-top: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-thread.is-leaving {
+    animation-duration: 1ms;
+  }
+}
+
 .calendar-widget {
   min-height: 153px;
   padding: 21px 22px 17px;
@@ -4460,6 +4621,9 @@ body.app-active .ambient-waves {
           <button class="nav-item is-active" data-scroll-target="todaySection" type="button">
             <svg class="icon"><use href="#i-today"></use></svg><span>Today</span>
           </button>
+          <button class="nav-item" data-scroll-target="calendarPanel" type="button">
+            <svg class="icon"><use href="#i-today"></use></svg><span>Calendar</span>
+          </button>
           <button class="nav-item" data-scroll-target="tasksPanel" type="button">
             <svg class="icon"><use href="#i-tasks"></use></svg><span>Tasks</span><em id="navTaskCount">0</em>
           </button>
@@ -4517,9 +4681,16 @@ body.app-active .ambient-waves {
             <button class="primary-button" id="addTaskButton" type="button"><svg class="icon"><use href="#i-plus"></use></svg><span>Add task</span></button>
           </section>
 
+          <section class="calendar-page" id="calendarPanel" hidden>
+            <article class="panel calendar-panel">
+              <div class="panel-heading"><div><h2>Calendar</h2><p>Pick a day to set a task deadline.</p></div><button class="close-button" id="closeCalendar" type="button" aria-label="Close calendar"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+              <div class="calendar" data-calendar="full"></div>
+            </article>
+          </section>
+
           <section class="home-top-grid">
             <article class="panel calendar-widget" id="calendarWidget">
-              <div class="panel-heading panel-heading--compact"><div><h2>Calendar</h2><p>Your month at a glance will appear here.</p></div></div>
+              <div class="calendar calendar--compact" data-calendar="compact"></div>
             </article>
           </section>
 
@@ -4661,6 +4832,8 @@ body.app-active .ambient-waves {
           <input id="taskTitle" name="title" type="text" placeholder="Enter a task" autocomplete="off" required maxlength="100" />
           <span class="field-error" id="taskTitleError" aria-live="polite"></span>
           <div class="form-grid"><div><label class="field-label" for="taskDue">When</label><select id="taskDue" name="due"><option value="Today">Today</option><option value="Tomorrow">Tomorrow</option><option value="This week">This week</option><option value="Later">Later</option></select></div><div><label class="field-label" for="taskPriority">Priority</label><select id="taskPriority" name="priority"><option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option></select></div></div>
+          <label class="field-label" for="taskDeadline">Deadline <span>(optional)</span></label>
+          <input id="taskDeadline" name="deadline" type="date" />
           <label class="field-label" for="taskNote">A little context <span>(optional)</span></label>
           <textarea id="taskNote" name="note" rows="3" placeholder="Add a note" maxlength="240"></textarea>
           <div class="modal-actions"><button class="secondary-button" data-close-modal="taskModal" type="button">Not now</button><button class="primary-button" type="submit"><svg class="icon"><use href="#i-plus"></use></svg> Add task</button></div>
@@ -4679,6 +4852,13 @@ body.app-active .ambient-waves {
       <section class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="intentionModalTitle">
         <div class="modal-header"><div><span class="section-kicker">YOUR NORTH STAR</span><h2 id="intentionModalTitle">Weekly intention</h2></div><button class="close-button" data-close-modal="intentionModal" type="button" aria-label="Close"><svg class="icon"><use href="#i-close"></use></svg></button></div>
         <form id="intentionForm" novalidate><label class="field-label" for="intentionText">This week, I’m focusing on…</label><input id="intentionText" name="intention" type="text" maxlength="100" placeholder="Write your intention" required /><span class="field-error" id="intentionError" aria-live="polite"></span><div class="modal-actions"><button class="secondary-button" data-close-modal="intentionModal" type="button">Not now</button><button class="primary-button" type="submit">Save intention</button></div></form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="deadlineModal" hidden>
+      <section class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="deadlineModalTitle">
+        <div class="modal-header"><div><span class="section-kicker">SET A DEADLINE</span><h2 id="deadlineModalTitle"></h2></div><button class="close-button" data-close-modal="deadlineModal" type="button" aria-label="Close"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+        <form id="deadlineForm" novalidate><label class="field-label" for="deadlineTask">Which task is due on this day?</label><select id="deadlineTask" name="task"></select><div class="modal-actions"><button class="secondary-button" id="deadlineNewTask" type="button">New task</button><button class="primary-button" id="deadlineSubmit" type="submit">Set deadline</button></div></form>
       </section>
     </div>
 
@@ -4831,6 +5011,7 @@ body.app-active .ambient-waves {
     taskDue: $('#taskDue'),
     taskPriority: $('#taskPriority'),
     taskNote: $('#taskNote'),
+    taskDeadline: $('#taskDeadline'),
     habitModal: $('#habitModal'),
     habitForm: $('#habitForm'),
     habitName: $('#habitName'),
@@ -4963,6 +5144,7 @@ body.app-active .ambient-waves {
           createdAt: Number.isFinite(task.createdAt) ? task.createdAt : Date.now(),
           completed: task.completed === true,
           completedAt: Number.isFinite(task.completedAt) ? task.completedAt : null,
+          deadline: isValidDateKey(task.deadline) ? task.deadline : null,
         }));
     }
 
@@ -5307,6 +5489,13 @@ body.app-active .ambient-waves {
       priority.className = `task-priority ${task.priority.toLowerCase()}`;
       priority.textContent = task.priority;
       meta.append(due, dot, priority);
+      if (task.deadline && !task.completed) {
+        const deadline = document.createElement('span');
+        deadline.textContent = `Due ${formatDate(parseDateKey(task.deadline), { month: 'short', day: 'numeric' })}`;
+        const deadlineDot = document.createElement('span');
+        deadlineDot.className = 'task-meta-dot';
+        meta.append(deadlineDot, deadline);
+      }
       copy.append(title, meta);
 
       const remove = document.createElement('button');
@@ -5470,6 +5659,136 @@ body.app-active .ambient-waves {
     els.focusStatus.className = `focus-live${modifier ? ` ${modifier}` : ''}`;
   }
 
+  // Calendar: the full view (sidebar) and the compact home widget each keep their own shown month.
+  const calendarMonths = { full: startOfMonth(), compact: startOfMonth() };
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function startOfMonth(date = new Date()) {
+    return new Date(date.getFullYear(), date.getMonth(), 1);
+  }
+
+  function buildCalendar(root) {
+    const which = root.dataset.calendar;
+    const yearButtons = which === 'full';
+    root.innerHTML = `
+      <div class="cal-header">
+        ${yearButtons ? '<button class="cal-nav" type="button" data-cal-step="-12" aria-label="Previous year">«</button>' : ''}
+        <button class="cal-nav" type="button" data-cal-step="-1" aria-label="Previous month">‹</button>
+        <strong class="cal-title" aria-live="polite"></strong>
+        <button class="cal-nav" type="button" data-cal-step="1" aria-label="Next month">›</button>
+        ${yearButtons ? '<button class="cal-nav" type="button" data-cal-step="12" aria-label="Next year">»</button>' : ''}
+      </div>
+      <div class="cal-weekdays" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+      <div class="cal-body"><div class="cal-grid"></div><svg class="cal-threads" aria-hidden="true" preserveAspectRatio="none"></svg></div>`;
+    root.addEventListener('click', (event) => {
+      const step = event.target.closest('[data-cal-step]');
+      if (step) {
+        const month = calendarMonths[which];
+        calendarMonths[which] = new Date(month.getFullYear(), month.getMonth() + Number(step.dataset.calStep), 1);
+        renderCalendar(root);
+        return;
+      }
+      const day = event.target.closest('[data-date]');
+      if (day) openDeadlinePicker(day.dataset.date, day);
+    });
+  }
+
+  let deadlinePickDate = null;
+
+  function openDeadlinePicker(key, trigger) {
+    deadlinePickDate = key;
+    setText($('#deadlineModalTitle'), formatDate(parseDateKey(key), { weekday: 'long', month: 'long', day: 'numeric' }));
+    const select = $('#deadlineTask');
+    const open = state.tasks.filter((task) => !task.completed);
+    select.replaceChildren(...open.map((task) => {
+      const option = document.createElement('option');
+      option.value = task.id;
+      option.textContent = task.deadline
+        ? `${task.title} (due ${formatDate(parseDateKey(task.deadline), { month: 'short', day: 'numeric' })})`
+        : task.title;
+      return option;
+    }));
+    if (!open.length) select.append(new Option('No open tasks yet. Add a new one.', ''));
+    select.disabled = !open.length;
+    $('#deadlineSubmit').disabled = !open.length;
+    openModal('deadlineModal', trigger);
+  }
+
+  function handleDeadlineSubmit(event) {
+    event.preventDefault();
+    const task = state.tasks.find((candidate) => candidate.id === $('#deadlineTask').value);
+    if (!task || !deadlinePickDate) return;
+    task.deadline = deadlinePickDate;
+    saveState();
+    renderAll();
+    closeModal('deadlineModal');
+    showToast(`Deadline set for ${formatDate(parseDateKey(deadlinePickDate), { month: 'short', day: 'numeric' })}.`);
+  }
+
+  function renderCalendars() {
+    $$('[data-calendar]').forEach(renderCalendar);
+  }
+
+  function renderCalendar(root) {
+    const month = calendarMonths[root.dataset.calendar];
+    const year = month.getFullYear();
+    const monthIndex = month.getMonth();
+    setText($('.cal-title', root), formatDate(month, { month: 'long', year: 'numeric' }));
+    const offset = (month.getDay() + 6) % 7;
+    const weeks = Math.ceil((offset + new Date(year, monthIndex + 1, 0).getDate()) / 7);
+    const keys = Array.from({ length: weeks * 7 }, (_, index) => dateKey(new Date(year, monthIndex, 1 - offset + index)));
+    const deadlineCounts = {};
+    state.tasks.forEach((task) => {
+      if (task.deadline && !task.completed) deadlineCounts[task.deadline] = (deadlineCounts[task.deadline] || 0) + 1;
+    });
+    const today = dateKey();
+    $('.cal-grid', root).replaceChildren(...keys.map((key) => {
+      const date = parseDateKey(key);
+      const count = deadlineCounts[key] || 0;
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cal-day';
+      cell.dataset.date = key;
+      cell.classList.toggle('is-outside', date.getMonth() !== monthIndex);
+      cell.classList.toggle('is-today', key === today);
+      cell.classList.toggle('has-deadline', count > 0);
+      cell.textContent = String(date.getDate());
+      cell.setAttribute('aria-label', `${formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' })}${count ? `, ${count} ${count === 1 ? 'deadline' : 'deadlines'}` : ''}`);
+      return cell;
+    }));
+    renderThreads($('.cal-threads', root), keys);
+  }
+
+  // Each open task with a deadline gets a line from the day it was created to its deadline, wrapping row by row.
+  // A task completed in the last moment is drawn once more with a fade-out animation.
+  function renderThreads(svg, keys) {
+    const weeks = keys.length / 7;
+    const first = keys[0];
+    const last = keys[keys.length - 1];
+    const now = Date.now();
+    svg.setAttribute('viewBox', `0 0 700 ${weeks * 100}`);
+    const threads = state.tasks.filter((task) => task.deadline && (!task.completed || now - task.completedAt < 1500));
+    svg.replaceChildren(...threads.flatMap((task, lane) => {
+      const created = dateKey(new Date(task.createdAt));
+      const from = created < task.deadline ? created : task.deadline;
+      const to = created < task.deadline ? task.deadline : created;
+      if (to < first || from > last) return [];
+      const start = from < first ? 0 : keys.indexOf(from);
+      const end = to > last ? keys.length - 1 : keys.indexOf(to);
+      const y = 80 + (lane % 4) * 5;
+      let path = '';
+      for (let row = Math.floor(start / 7); row <= Math.floor(end / 7); row += 1) {
+        const x1 = row === Math.floor(start / 7) ? (start % 7) * 100 + 50 : 0;
+        const x2 = row === Math.floor(end / 7) ? (end % 7) * 100 + 50 : 700;
+        path += `M${x1} ${row * 100 + y}H${x2}`;
+      }
+      const line = document.createElementNS(SVG_NS, 'path');
+      line.setAttribute('d', path);
+      line.setAttribute('class', `cal-thread ${task.priority.toLowerCase()}${task.completed ? ' is-leaving' : ''}`);
+      return [line];
+    }));
+  }
+
   // Not part of renderAll: a card opened from the sidebar must stay open while it is being used.
   function renderHomeWidgets() {
     HOME_WIDGETS.forEach(([key, , id]) => {
@@ -5499,6 +5818,7 @@ body.app-active .ambient-waves {
     renderTimer();
     renderDonor();
     renderSoundToggle();
+    renderCalendars();
   }
 
   // Adds focused minutes to the session list and lifetime total. Returns the total before, for milestones.
@@ -6378,6 +6698,7 @@ body.app-active .ambient-waves {
       createdAt: Date.now(),
       completed: false,
       completedAt: null,
+      deadline: isValidDateKey(els.taskDeadline.value) ? els.taskDeadline.value : null,
     });
     activeFilter = 'all';
     $$('.filter-tab').forEach((tab) => {
@@ -6543,6 +6864,16 @@ body.app-active .ambient-waves {
       els.logoutStart.focus();
     });
     els.logoutConfirm.addEventListener('click', handleLogout);
+    $('#closeCalendar').addEventListener('click', () => {
+      $('#calendarPanel').hidden = true;
+    });
+    $('#deadlineForm').addEventListener('submit', handleDeadlineSubmit);
+    $('#deadlineNewTask').addEventListener('click', () => {
+      closeModal('deadlineModal');
+      clearTaskForm();
+      els.taskDeadline.value = deadlinePickDate;
+      openModal('taskModal');
+    });
     els.homeWidgetToggles.addEventListener('change', () => {
       state.homeWidgets = $$('input', els.homeWidgetToggles).filter((box) => box.checked).map((box) => box.value);
       saveState();
@@ -6694,6 +7025,7 @@ body.app-active .ambient-waves {
     }
   }
 
+  $$('[data-calendar]').forEach(buildCalendar);
   bindEvents();
   syncTimerLengthFromState();
   renderAll();
