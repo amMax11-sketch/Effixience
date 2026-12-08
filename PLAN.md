@@ -1,6 +1,6 @@
 # Effixience plan
 
-Each phase: branch `phase-N-name` from `rebuild`, pull request into `rebuild`. Tick only when truly finished.
+Each phase: short-lived branch `phase-N-name` from `main`, pull request into `main` (the live site), branch deleted after merging. Tick only when truly finished.
 
 - [x] Step 0 — Find out where we are; CLAUDE.md and PLAN.md
 - [x] Phase 1 — Focus timer fix (daily reset, lifetime total, session list, survives tab close, early stop counts)
