@@ -23,7 +23,7 @@ Only one key: **`effixience_state_v1`** — a JSON object. Loaded by `loadState(
 |---|---|
 | `schema` | Always `1`. Anything else is thrown away and replaced with a fresh state. |
 | `profile` | `{ name, age }` (age 1–120). If missing or invalid, the whole state resets. |
-| `tasks[]` | `{ id, title, due: 'Today'\|'Tomorrow'\|'This week'\|'Later', priority: 'High'\|'Medium'\|'Low', note, createdAt, completed, completedAt }` |
+| `tasks[]` | `{ id, title, due: 'Today'\|'Tomorrow'\|'This week'\|'Later', priority: 'High'\|'Medium'\|'Low', note, createdAt, completed, completedAt, deadline: 'YYYY-MM-DD' \| null }` |
 | `habits[]` | `{ id, name, createdAt, completions: ['YYYY-MM-DD', ...] }` |
 | `focus.sessions` | Count of completed sessions (lifetime). |
 | `focus.totalMinutes` | Lifetime focused minutes. The "Focus time" stat card shows this, so it never resets daily (Phase 1 bug). |
