@@ -4300,6 +4300,10 @@ body.app-active .ambient-waves {
   accent-color: #43e2d0;
 }
 
+#taskDeadline {
+  color-scheme: dark;
+}
+
 .calendar-widget {
   min-height: 153px;
   padding: 21px 22px 17px;
@@ -4661,6 +4665,8 @@ body.app-active .ambient-waves {
           <input id="taskTitle" name="title" type="text" placeholder="Enter a task" autocomplete="off" required maxlength="100" />
           <span class="field-error" id="taskTitleError" aria-live="polite"></span>
           <div class="form-grid"><div><label class="field-label" for="taskDue">When</label><select id="taskDue" name="due"><option value="Today">Today</option><option value="Tomorrow">Tomorrow</option><option value="This week">This week</option><option value="Later">Later</option></select></div><div><label class="field-label" for="taskPriority">Priority</label><select id="taskPriority" name="priority"><option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option></select></div></div>
+          <label class="field-label" for="taskDeadline">Deadline <span>(optional)</span></label>
+          <input id="taskDeadline" name="deadline" type="date" />
           <label class="field-label" for="taskNote">A little context <span>(optional)</span></label>
           <textarea id="taskNote" name="note" rows="3" placeholder="Add a note" maxlength="240"></textarea>
           <div class="modal-actions"><button class="secondary-button" data-close-modal="taskModal" type="button">Not now</button><button class="primary-button" type="submit"><svg class="icon"><use href="#i-plus"></use></svg> Add task</button></div>
@@ -4831,6 +4837,7 @@ body.app-active .ambient-waves {
     taskDue: $('#taskDue'),
     taskPriority: $('#taskPriority'),
     taskNote: $('#taskNote'),
+    taskDeadline: $('#taskDeadline'),
     habitModal: $('#habitModal'),
     habitForm: $('#habitForm'),
     habitName: $('#habitName'),
@@ -4963,6 +4970,7 @@ body.app-active .ambient-waves {
           createdAt: Number.isFinite(task.createdAt) ? task.createdAt : Date.now(),
           completed: task.completed === true,
           completedAt: Number.isFinite(task.completedAt) ? task.completedAt : null,
+          deadline: isValidDateKey(task.deadline) ? task.deadline : null,
         }));
     }
 
@@ -5307,6 +5315,13 @@ body.app-active .ambient-waves {
       priority.className = `task-priority ${task.priority.toLowerCase()}`;
       priority.textContent = task.priority;
       meta.append(due, dot, priority);
+      if (task.deadline && !task.completed) {
+        const deadline = document.createElement('span');
+        deadline.textContent = `Due ${formatDate(parseDateKey(task.deadline), { month: 'short', day: 'numeric' })}`;
+        const deadlineDot = document.createElement('span');
+        deadlineDot.className = 'task-meta-dot';
+        meta.append(deadlineDot, deadline);
+      }
       copy.append(title, meta);
 
       const remove = document.createElement('button');
@@ -6378,6 +6393,7 @@ body.app-active .ambient-waves {
       createdAt: Date.now(),
       completed: false,
       completedAt: null,
+      deadline: isValidDateKey(els.taskDeadline.value) ? els.taskDeadline.value : null,
     });
     activeFilter = 'all';
     $$('.filter-tab').forEach((tab) => {
